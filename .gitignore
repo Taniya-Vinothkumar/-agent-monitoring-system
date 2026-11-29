@@ -8,3 +8,4 @@ frontend/dist/
 *.db
 data/executions/*.json
 data/evaluation/*.json
+data/m4_reliability_audits/

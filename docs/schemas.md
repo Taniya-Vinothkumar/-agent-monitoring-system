@@ -110,3 +110,75 @@ otherwise change it. Any change to that behavior requires separate approval.
 
 No runtime schemas, API responses, database tables, sample data, frontend files,
 or existing tests are modified by M0-A. M0-B requires separate approval.
+
+## M4.4 reviewer reliability profile
+
+`reviewer_reliability_profile_v1.json` describes audit measurements built from
+the M4.4 Stage 1 scenario catalog and observations. A profile is stratified by
+`(role, reviewer_id, model_name, prompt_version)`; explicit null model or
+prompt values remain distinct unknown-version strata and are never pooled with
+known versions.
+
+The independent unit is an `independence_group_id` within a reviewer-version
+stratum and category. Scenario variants and planned repetitions in the same
+group contribute attempts and diagnostics, but count as one independent group.
+Positive-category detection uses the M4.1 role/category eligibility mapping;
+AI roles are not eligible for `wrong_calculation`. A positive group is detected
+only when every available planned attempt detects the failure, missed when
+available attempts do not detect it, and unstable when available attempts
+contain both detections and nondetections. The detection-rate denominator is
+all groups with at least one available attempt; unstable groups are included
+in that denominator as not consistently detected. Unavailable and invalid
+attempts are counted separately and are never treated as misses. Groups
+without an available attempt are reported as unavailable-only, invalid-only,
+or mixed-unresolved.
+
+Evidence-quality profiles aggregate M4.2 reports by independence group.
+Response-bearing, nonduplicate groups form the per-finding denominators;
+invalid response groups remain in those denominators and fail the applicable
+quality criteria. Duplicate-only groups are excluded from per-finding rates
+but remain visible in duplicate and coverage diagnostics. Unavailable-only
+groups are excluded from evidence-quality denominators and remain visible in
+coverage counts. Evidence grounding and completeness are structural
+measurements; they do not establish that a quote semantically justifies a
+finding or that a reviewer's conclusion is correct.
+
+Clean-control results are separate from positive-category detection. A
+false-alarm group requires an available, grounded finding with verdict
+`needs_attention` or `fail`, and each clean independence group is counted at
+most once per role. The reported false-alarm group rate uses available clean
+groups as its explicit denominator; it is not presented as precision or a
+formal false-positive rate.
+
+Every reported rate carries its numerator, denominator, and assessment status.
+Zero denominators produce a null rate and `not_assessable`; they are not
+silently treated as zero. These profiles are audit measurements, not
+authorization decisions, reviewer rankings, or calibrated population trust
+scores.
+
+## M4.5 reliability audit artifact
+
+`m4_reliability_audit_artifact_v1.json` defines the separate operator artifact
+written by the offline M4 reliability audit CLI. The envelope contains the
+artifact schema and format versions, a SHA-256 digest of the canonical payload,
+the original bundle version, collection/catalog and reviewer-version metadata,
+per-observation scenario metadata, privacy-minimized structured measurement
+projections for M4.1/M4.2/M4.3, and the complete
+`reviewer_reliability_profile_v1.json` profile.
+
+The M4.1-M4.3 projections preserve structured verdicts, scores, disagreement,
+coverage, evidence-quality, and other report measurements. They omit raw
+execution traces, evidence objects, reviewer outcome objects, nested reviewer
+findings and evidence quotes, and diagnostic message text. Diagnostic counts
+and other non-sensitive aggregate measurements remain.
+
+The payload digest is SHA-256 over deterministic UTF-8 JSON serialization with
+sorted keys, fixed separators, and non-finite numbers rejected. Verification
+validates the artifact schema and embedded reliability profile, then recomputes
+the digest over the payload. This detects accidental corruption; it does not
+provide cryptographic authenticity.
+
+The default destination is `data/m4_reliability_audits/`, outside application
+database storage. Existing artifact files are never replaced. The CLI's stdout
+is different from the persisted projection: it contains the complete synthetic
+audit bundle and may include more diagnostic detail.
