@@ -10,6 +10,7 @@ import copy
 import hashlib
 import json
 from typing import Any, Callable
+from uuid import uuid4
 
 from reviewer import review_execution
 from reviewer.specialists import run_specialist_reviewers
@@ -442,13 +443,11 @@ def run_canary_suite(
             scenario_execution = copy.deepcopy(scenario["execution"])
             scenario_evidence = copy.deepcopy(scenario["evidence"])
 
-            # Every canary is isolated from other samples.
-            scenario_execution["execution_id"] = (
-                f"canary_{repetition}_{scenario['scenario']}"
-            )
-            scenario_evidence["execution_id"] = (
-                scenario_execution["execution_id"]
-            )
+            # Keep reviewer-visible identifiers opaque; scenario metadata stays
+            # in the harness record used for post-review aggregation.
+            reviewer_execution_id = uuid4().hex
+            scenario_execution["execution_id"] = reviewer_execution_id
+            scenario_evidence["execution_id"] = reviewer_execution_id
 
             rule_result = review_execution(
                 scenario_execution,

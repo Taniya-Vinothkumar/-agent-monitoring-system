@@ -13,6 +13,7 @@ from backend.app.api.schemas import (
     TaskRequest,
     TaskSubmitResponse,
 )
+from backend.app.api.m3_schemas import ReviewerPanelResponse
 from backend.app.services.authorization import (
     AuthorizationError,
     authorize_reviewers,
@@ -69,6 +70,21 @@ def get_review(execution_id: str, session: Session = Depends(get_session)):
     return _or_404(integration.get_review(session, execution_id), "Review", execution_id)
 
 
+@router.get(
+    "/executions/{execution_id}/review/v1",
+    response_model=ReviewerPanelResponse,
+)
+def get_reviewer_panel(
+    execution_id: str,
+    session: Session = Depends(get_session),
+):
+    return _or_404(
+        integration.get_reviewer_panel(session, execution_id),
+        "Reviewer panel result",
+        execution_id,
+    )
+
+
 @router.post(
     "/reviewer/authorize",
     response_model=AuthorizationResponse,
@@ -92,11 +108,11 @@ def authorize_reviewer_endpoint(
 
     except AuthorizationError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=str(exc),
         ) from exc
     except (TypeError, ValueError) as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"Authorization could not be completed: {exc}",
         ) from exc

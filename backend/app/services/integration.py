@@ -8,6 +8,7 @@ AI specialist reviews are advisory.
 """
 
 import json
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.agent.guardian_adapter import GuardianAgentAdapter
 from backend.app.agent.trace_compat import v1_trace_to_legacy
+from backend.app.agent.tools import TOOL_CHECKERS
 from backend.app.api.schemas import (
     EvidenceSummary,
     ExecutionListItem,
@@ -23,11 +25,30 @@ from backend.app.api.schemas import (
     ReviewerResult,
     TaskRequest,
 )
+from backend.app.api.m3_schemas import (
+    ReviewerPanelResponse,
+    ReviewerPanelRoleStatus,
+    ReviewerResultV1,
+)
 from backend.app.config import Settings
-from backend.app.database.models import ExecutionRecord, ReviewRecord
+from backend.app.database.models import (
+    ExecutionRecord,
+    ReviewerPanelRecord,
+    ReviewRecord,
+)
 from backend.app.monitoring.evidence import aggregate_evidence
 from reviewer import review_execution
-from reviewer.specialists import run_specialist_reviewers
+from reviewer.aggregation import aggregate_reviewer_panel
+from reviewer.panel_validation import PanelValidationResult, validate_reviewer_panel
+from reviewer.specialists import (
+    M3_PROMPT_VERSION,
+    M3_SPECIALISTS,
+    ReviewerOutcome,
+    run_reviewer_panel,
+    run_specialist_reviewers,
+)
+
+logger = logging.getLogger(__name__)
 
 
 def _as_utc(value: datetime) -> datetime:
@@ -40,6 +61,148 @@ def _write_json(directory: Path, name: str, payload: dict) -> None:
     (directory / f"{name}.json").write_text(
         json.dumps(payload, indent=2),
         encoding="utf-8",
+    )
+
+
+def _role_statuses(
+    panel: PanelValidationResult,
+    model: str,
+) -> list[dict]:
+    statuses = []
+    accepted_statuses = {
+        "completed",
+        "missing",
+        "timeout",
+        "unavailable",
+        "invalid_json",
+        "invalid_finding",
+    }
+
+    for result in panel.role_results:
+        status = result.outcome_status
+        if status == "completed" and not result.outcome_valid:
+            status = "invalid_finding"
+        elif status not in accepted_statuses:
+            status = "invalid_outcome"
+
+        specialist = M3_SPECIALISTS[result.role]
+        statuses.append(
+            ReviewerPanelRoleStatus(
+                role=result.role,
+                reviewer_id=specialist["name"],
+                model_name=model,
+                prompt_version=M3_PROMPT_VERSION,
+                status=status,
+                outcome_valid=result.outcome_valid,
+                schema_valid=result.schema_valid,
+                identity_valid=result.identity_valid,
+                grounded=result.grounded,
+                diagnostics=list(result.diagnostics),
+            ).model_dump(mode="json")
+        )
+    return statuses
+
+
+def _unvalidated_role_statuses(
+    model: str,
+    error_type: str,
+) -> list[dict]:
+    return [
+        ReviewerPanelRoleStatus(
+            role=role,
+            reviewer_id=specialist["name"],
+            model_name=model,
+            prompt_version=M3_PROMPT_VERSION,
+            status="invalid_outcome",
+            outcome_valid=False,
+            schema_valid=False,
+            identity_valid=False,
+            grounded=False,
+            diagnostics=[
+                f"Panel outcome validation failed: {error_type}",
+            ],
+        ).model_dump(mode="json")
+        for role, specialist in M3_SPECIALISTS.items()
+    ]
+
+
+def _run_m3_panel(
+    trace_dict: dict,
+    evidence_dict: dict,
+    deterministic_review: dict,
+    settings: Settings,
+) -> tuple[dict | None, list[dict], str, str | None]:
+    try:
+        outcomes = run_reviewer_panel(
+            trace_dict,
+            evidence_dict,
+            base_url=settings.ollama_base_url,
+            model=settings.ollama_model,
+            timeout_seconds=settings.ollama_specialist_timeout_seconds,
+            overall_timeout_seconds=settings.ollama_m3_overall_timeout_seconds,
+        )
+    except Exception as exc:
+        logger.exception(
+            "M3 reviewer execution failed for %s",
+            trace_dict.get("execution_id"),
+        )
+        outcomes = [
+            ReviewerOutcome(
+                role=role,
+                status="unavailable",
+                finding=None,
+                detail=f"M3 reviewer execution failed: {type(exc).__name__}",
+            )
+            for role in M3_SPECIALISTS
+        ]
+
+    try:
+        panel = validate_reviewer_panel(outcomes, trace_dict)
+        statuses = _role_statuses(panel, settings.ollama_model)
+    except Exception as exc:
+        logger.exception(
+            "M3 reviewer outcome validation failed for %s",
+            trace_dict.get("execution_id"),
+        )
+        return (
+            None,
+            _unvalidated_role_statuses(
+                settings.ollama_model,
+                type(exc).__name__,
+            ),
+            "aggregation_failed",
+            type(exc).__name__,
+        )
+
+    try:
+        aggregate = aggregate_reviewer_panel(
+            trace_dict,
+            deterministic_review,
+            panel,
+        )
+        validated_aggregate = ReviewerResultV1.model_validate(aggregate)
+    except Exception as exc:
+        logger.exception(
+            "M3 reviewer aggregation failed for %s",
+            trace_dict.get("execution_id"),
+        )
+        return (
+            None,
+            statuses,
+            "aggregation_failed",
+            type(exc).__name__,
+        )
+
+    panel_status = (
+        "completed"
+        if all(status["status"] == "completed" for status in statuses)
+        else "degraded"
+    )
+    return (
+        validated_aggregate.model_dump(mode="json"),
+        statuses,
+        panel_status,
+        None,
     )
 
 
@@ -72,9 +235,18 @@ def process_task(
         trace_dict,
         evidence_dict,
         latency_budget_ms=settings.latency_budget_ms,
+        tool_checkers=TOOL_CHECKERS,
     )
 
-    # Step 5: Run optional AI specialist reviewers.
+    # Step 5: Run the production M3 panel; deterministic review remains final.
+    panel_result, panel_statuses, panel_status, panel_error_type = _run_m3_panel(
+        trace_dict,
+        evidence_dict,
+        review_dict,
+        settings,
+    )
+
+    # Step 6: Preserve the existing optional legacy specialist response.
     if settings.specialist_reviews_enabled:
         specialist_reviews = run_specialist_reviewers(
             trace_dict,
@@ -90,11 +262,11 @@ def process_task(
     # They cannot modify the deterministic verdict or trust score.
     review_dict["specialist_reviews"] = specialist_reviews
 
-    # Step 6: Validate complete reviewer output.
+    # Step 7: Validate complete legacy reviewer output.
     review = ReviewerResult.model_validate(review_dict)
     review_dict = review.model_dump(mode="json")
 
-    # Step 7: Persist execution.
+    # Step 8: Persist execution.
     session.add(
         ExecutionRecord(
             execution_id=trace.execution_id,
@@ -107,7 +279,7 @@ def process_task(
         )
     )
 
-    # Step 8: Persist complete reviewer result.
+    # Step 9: Persist complete legacy reviewer result.
     session.add(
         ReviewRecord(
             review_id=review.review_id,
@@ -119,9 +291,21 @@ def process_task(
         )
     )
 
+    # Keep M3 data separate from the frozen legacy review document.
+    session.add(
+        ReviewerPanelRecord(
+            execution_id=trace.execution_id,
+            created_at=review.created_at,
+            panel_status=panel_status,
+            reviewer_result_v1=panel_result,
+            role_statuses=panel_statuses,
+            error_type=panel_error_type,
+        )
+    )
+
     session.commit()
 
-    # Step 9: Optionally save JSON artifacts.
+    # Step 10: Optionally save JSON artifacts.
     if settings.persist_json_files:
         _write_json(
             settings.data_dir / "executions",
@@ -169,6 +353,23 @@ def get_review(
     ).first()
 
     return ReviewerResult.model_validate(record.review) if record else None
+
+
+def get_reviewer_panel(
+    session: Session,
+    execution_id: str,
+) -> ReviewerPanelResponse | None:
+    record = session.get(ReviewerPanelRecord, execution_id)
+    if record is None:
+        return None
+
+    return ReviewerPanelResponse.model_validate(
+        {
+            "panel_status": record.panel_status,
+            "reviewer_result_v1": record.reviewer_result_v1,
+            "role_statuses": record.role_statuses,
+        }
+    )
 
 
 def list_executions(

@@ -20,11 +20,12 @@ principal roles inside the tool and returns no record when the required role is
 absent. The planner is not an authorization boundary.
 
 Unsupported tasks complete with an explicit `UNVERIFIED:` answer and a
-`verification_status: "unverified"` plan-step output. The current reviewer
-continues to receive and score the run using its existing behavior. Starting
-in M2, task-set benchmark aggregation must exclude tasks tagged `unsupported`
-from benchmark score denominators and report them separately. Reviewer scores
-are not benchmark denominators and are not changed by this rule.
+`verification_status: "unverified"` plan-step output. The deterministic
+reviewer treats that marker as a critical verification failure, so an
+unsupported or unverified run cannot receive `PASS`. Starting in M2, task-set
+benchmark aggregation must exclude tasks tagged `unsupported` from benchmark
+score denominators and report them separately. Reviewer scores are not
+benchmark denominators and are not changed by this rule.
 
 The adapter emits an M0-A v1 trace containing the legacy step fields and their
 normalized aliases. The existing API/database trace is reconstructed from

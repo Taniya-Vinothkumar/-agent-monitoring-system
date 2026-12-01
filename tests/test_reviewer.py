@@ -55,6 +55,25 @@ def test_missing_answer_and_errors(execution, evidence):
     assert s["tool_results_independently_verified"] == "skipped"
 
 
+def test_unverifiable_successful_tool_is_needs_attention(execution, evidence):
+    execution = copy.deepcopy(execution)
+    evidence = copy.deepcopy(evidence)
+    execution["steps"][1]["name"] = "opaque_external_tool"
+    evidence["verifiable_claims"] = []
+
+    review = evaluate(execution, evidence, tool_checkers={})
+    verification = next(
+        check
+        for check in review["checks"]
+        if check["check_id"] == "tool_results_independently_verified"
+    )
+
+    assert verification["status"] == "fail"
+    assert verification["severity"] == "warning"
+    assert "could not be independently verified" in verification["detail"]
+    assert review["verdict"] == "needs_attention"
+
+
 def test_latency_budget_is_configurable(execution, evidence):
     assert statuses(evaluate(execution, evidence, latency_budget_ms=0.0))["latency_within_budget"] == "fail"
 

@@ -85,6 +85,20 @@ tr:last-child td { border-bottom: 0; }
 .check-fail .check-status { color: var(--fail); }
 .check-skipped .check-status { color: var(--muted); }
 .audit li, .improvements li { padding: 6px 0; font-size: 0.9rem; }
+.m3-roles, .m3-diagnostics { list-style: none; margin: 0; padding: 0; }
+.m3-role { border-top: 1px solid var(--line); padding: 12px 0; }
+.m3-role-heading { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.m3-role-heading h3 { margin: 0; }
+.m3-role .badge[data-status="completed"],
+.badge[data-status="completed"] { background: var(--pass-bg); color: var(--pass); }
+.m3-role .badge[data-status="timeout"],
+.m3-role .badge[data-status="unavailable"],
+.m3-role .badge[data-status="missing"],
+.m3-role .badge[data-status^="invalid"] { background: var(--warn-bg); color: var(--warn); }
+.badge[data-status="aggregation_failed"] { background: var(--fail-bg); color: var(--fail); }
+.m3-role blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid var(--line); }
+.m3-diagnostics { color: var(--muted); font-size: 0.85rem; }
+.m3-diagnostics li { padding: 2px 0; }
 .task-line { font-size: 1.05rem; margin: 0 0 4px; }
 .final { margin: 14px 0 0; }
 

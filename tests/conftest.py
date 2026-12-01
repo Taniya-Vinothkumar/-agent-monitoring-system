@@ -12,7 +12,7 @@ def load_sample(name: str) -> dict:
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
     # Imported here so reviewer-only tests do not need FastAPI/SQLAlchemy installed.
     from fastapi.testclient import TestClient
     from sqlalchemy import create_engine
@@ -23,6 +23,27 @@ def client():
     from backend.app.database import models  # noqa: F401
     from backend.app.database.connection import Base, get_session
     from backend.app.main import create_app
+    from backend.app.services import integration
+    from reviewer.specialists import M3_SPECIALISTS, ReviewerOutcome
+
+    def unavailable_panel(
+        execution,
+        evidence,
+        *,
+        base_url,
+        model,
+        timeout_seconds,
+        overall_timeout_seconds,
+    ):
+        return [
+            ReviewerOutcome(
+                role=role,
+                status="unavailable",
+                finding=None,
+                detail="M3 reviewers are unavailable in API tests.",
+            )
+            for role in M3_SPECIALISTS
+        ]
 
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
@@ -38,4 +59,5 @@ def client():
     app = create_app()
     app.dependency_overrides[get_session] = override_session
     app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, persist_json_files=False)
+    monkeypatch.setattr(integration, "run_reviewer_panel", unavailable_panel)
     return TestClient(app)  # no `with`: skips the lifespan, so init_db() is never run on the real DB

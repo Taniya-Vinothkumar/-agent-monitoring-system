@@ -1,15 +1,8 @@
 """Pure M3.4 aggregation for the GuardianLoop reviewer panel."""
 
 from copy import deepcopy
-import json
 import math
-from pathlib import Path
 from typing import Any
-
-from jsonschema import Draft202012Validator
-from jsonschema.exceptions import _WrappedReferencingError
-from referencing import Registry, Resource
-from referencing.exceptions import Unresolvable, Unretrievable
 
 from reviewer.grounding import GroundingResult
 from reviewer.panel_validation import (
@@ -21,40 +14,6 @@ from reviewer.validation import schema_errors
 
 _VERDICT_VALUES = {"pass", "needs_attention", "fail"}
 _CHECK_STATUSES = {"pass", "fail", "skipped"}
-_SCHEMA_DIR = Path(__file__).resolve().parents[1] / "shared" / "schemas"
-
-
-def _local_schema_errors(instance: dict[str, Any]) -> list[str]:
-    aggregate_schema = json.loads(
-        (_SCHEMA_DIR / "reviewer_result_v1.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    finding_schema = json.loads(
-        (_SCHEMA_DIR / "reviewer_finding.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    registry = Registry().with_resource(
-        finding_schema["$id"],
-        Resource.from_contents(finding_schema),
-    )
-    validator = Draft202012Validator(
-        aggregate_schema,
-        registry=registry,
-    )
-    return [
-        f"{'/'.join(map(str, error.absolute_path)) or '<root>'}: "
-        f"{error.message}"
-        for error in sorted(
-            validator.iter_errors(instance),
-            key=lambda error: (
-                list(map(str, error.absolute_path)),
-                error.message,
-            ),
-        )
-    ]
-
 
 def _require_execution(execution: Any) -> tuple[str, set[int]]:
     if not isinstance(execution, dict):
@@ -195,22 +154,6 @@ def _require_panel(panel: Any) -> PanelValidationResult:
     return panel
 
 
-def _is_reviewer_finding_ref_resolution_failure(
-    exc: BaseException,
-) -> bool:
-    current: BaseException | None = exc
-    seen: set[int] = set()
-    while current is not None and id(current) not in seen:
-        seen.add(id(current))
-        if (
-            isinstance(current, (Unresolvable, Unretrievable))
-            or "reviewer_finding.json" in str(current)
-        ):
-            return True
-        current = current.__cause__ or current.__context__
-    return False
-
-
 def aggregate_reviewer_panel(
     execution: dict[str, Any],
     deterministic_review: dict[str, Any],
@@ -257,13 +200,7 @@ def aggregate_reviewer_panel(
         "escalation": "none",
     }
 
-    try:
-        errors = schema_errors(result, "reviewer_result_v1")
-    except (_WrappedReferencingError, Unresolvable, Unretrievable) as exc:
-        if not _is_reviewer_finding_ref_resolution_failure(exc):
-            raise
-        errors = _local_schema_errors(result)
-
+    errors = schema_errors(result, "reviewer_result_v1")
     if errors:
         raise ValueError(
             "reviewer_result_v1 failed validation: " + "; ".join(errors)
@@ -272,6 +209,4 @@ def aggregate_reviewer_panel(
     return result
 
 
-__all__ = [
-    "aggregate_reviewer_panel",
-]
+__all__ = ["aggregate_reviewer_panel"]

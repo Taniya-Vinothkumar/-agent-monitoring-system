@@ -7,6 +7,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Callable, Literal, Mapping, Sequence
+from uuid import uuid4
 
 from backend.app.api.schemas import ExecutionTrace
 from backend.app.monitoring.evidence import aggregate_evidence
@@ -1297,6 +1298,11 @@ def run_m3_canary_suite(
             deterministic_review = review_execution(execution, evidence)
             panel_execution = deepcopy(execution)
             panel_evidence = deepcopy(evidence)
+
+            # Assign a fresh opaque identity to each reviewer-panel invocation.
+            panel_execution_id = f"exec_{uuid4().hex}"
+            panel_execution["execution_id"] = panel_execution_id
+            panel_evidence["execution_id"] = panel_execution_id
             if collection_enabled:
                 current_runner_snapshot = _panel_runner_version_snapshot(
                     panel_runner,

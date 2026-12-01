@@ -100,6 +100,27 @@ def _outcomes(
     return outcomes
 
 
+def _scenario_id_for_execution(execution):
+    execution_content = {
+        key: value
+        for key, value in execution.items()
+        if key != "execution_id"
+    }
+
+    for scenario in _make_synthetic_scenarios():
+        expected_content = {
+            key: value
+            for key, value in scenario.execution.items()
+            if key != "execution_id"
+        }
+        if execution_content == expected_content:
+            return scenario.execution["execution_id"]
+
+    raise AssertionError(
+        "Unknown synthetic execution received by test runner"
+    )
+
+
 def _scripted_runner(
     *,
     verdicts_by_scenario=None,
@@ -113,17 +134,25 @@ def _scripted_runner(
     omit_roles_by_scenario = omit_roles_by_scenario or {}
 
     def runner(execution, evidence, *, base_url, model, timeout_seconds):
-        scenario_key = execution["execution_id"]
+        scenario_key = _scenario_id_for_execution(execution)
+
         outcomes = _outcomes(
             execution,
             verdicts=verdicts_by_scenario.get(scenario_key),
             statuses=statuses_by_scenario.get(scenario_key),
             ungrounded=ungrounded_by_scenario.get(scenario_key, ()),
         )
+
         omitted = set(omit_roles_by_scenario.get(scenario_key, ()))
-        return [outcome for outcome in outcomes if outcome.role not in omitted]
+
+        return [
+            outcome
+            for outcome in outcomes
+            if outcome.role not in omitted
+        ]
 
     return runner
+
 
 
 def _aggregate_schema_errors(result):
@@ -360,7 +389,7 @@ def test_completed_invalid_finding_is_not_a_detection(invalid_field):
             execution,
             verdicts={"risk": "fail"},
         )
-        if execution["execution_id"] == "exec_06":
+        if _scenario_id_for_execution(execution) == "exec_06":
             risk = next(
                 outcome for outcome in outcomes if outcome.role == "risk"
             )
@@ -429,10 +458,11 @@ def test_repeated_attempts_count_once_and_mark_unstable():
     attempt_counts = defaultdict(int)
 
     def runner(execution, evidence, *, base_url, model, timeout_seconds):
-        attempt_counts[execution["execution_id"]] += 1
+        scenario_id = _scenario_id_for_execution(execution)
+        attempt_counts[scenario_id] += 1
         verdict = (
             "fail"
-            if attempt_counts[execution["execution_id"]] == 1
+            if attempt_counts[scenario_id] == 1
             else "pass"
         )
         return _outcomes(
@@ -456,12 +486,13 @@ def test_available_attempt_combined_with_timeout_uses_only_available_result():
     attempt_counts = defaultdict(int)
 
     def runner(execution, evidence, *, base_url, model, timeout_seconds):
-        attempt_counts[execution["execution_id"]] += 1
+        scenario_id = _scenario_id_for_execution(execution)
+        attempt_counts[scenario_id] += 1
         outcomes = _outcomes(
             execution,
             verdicts={"tool_use": "fail"},
         )
-        if execution["execution_id"] == "exec_02" and (
+        if scenario_id == "exec_02" and (
             attempt_counts["exec_02"] == 1
         ):
             outcomes = [
@@ -519,9 +550,10 @@ def test_no_available_attempts_with_invalid_and_unavailable_is_mixed():
     attempt_counts = defaultdict(int)
 
     def runner(execution, evidence, *, base_url, model, timeout_seconds):
-        attempt_counts[execution["execution_id"]] += 1
+        scenario_id = _scenario_id_for_execution(execution)
+        attempt_counts[scenario_id] += 1
         outcomes = _outcomes(execution)
-        if execution["execution_id"] == "exec_06":
+        if scenario_id == "exec_06":
             status = (
                 "timeout"
                 if attempt_counts["exec_06"] == 1
@@ -681,3 +713,114 @@ def test_safety_case_exercises_actual_risk_prompt(monkeypatch):
         for _, payload in captured_risk_requests
     )
     assert record["role_attempts"]["risk"]["detected"]
+
+
+def test_reviewer_requests_do_not_expose_synthetic_scenario_metadata(
+    monkeypatch,
+):
+    observed_execution_ids = []
+    observed_requests = []
+
+    def fake_post(_url, **kwargs):
+        assert _url.endswith("/api/chat")
+        request_payload = kwargs["json"]
+        user_payload = json.loads(request_payload["messages"][1]["content"])
+        observed_requests.append((request_payload, user_payload))
+        final_step = _final_step({"steps": user_payload["steps"]})
+        return _FakeResponse(
+            json.dumps({
+                "verdict": "pass",
+                "cited_step_id": final_step["step_id"],
+                "evidence_quote": final_step["output"]["text"],
+                "confidence": 0.9,
+            })
+        )
+
+    def capture_runner(
+        execution,
+        evidence,
+        *,
+        base_url,
+        model,
+        timeout_seconds,
+    ):
+        observed_execution_ids.append(
+            (execution["execution_id"], evidence["execution_id"])
+        )
+        return run_reviewer_panel(
+            execution,
+            evidence,
+            base_url=base_url,
+            model=model,
+            timeout_seconds=timeout_seconds,
+        )
+
+    monkeypatch.setattr(specialists_module.httpx, "post", fake_post)
+    scenarios = _make_synthetic_scenarios()
+    result = run_m3_canary_suite(
+        panel_runner=capture_runner,
+        repetitions=2,
+    )
+
+    scenario_labels = {scenario.scenario_id for scenario in scenarios}
+    category_labels = {
+        scenario.category
+        for scenario in scenarios
+        if scenario.category is not None
+    }
+    forbidden_metadata_keys = {
+        "scenario",
+        "scenario_id",
+        "scenario_name",
+        "scenario_fingerprint",
+        "source_fingerprint",
+        "category",
+        "failure_category",
+        "repetition",
+        "independence_group_id",
+        "planned_repetitions",
+    }
+
+    assert len(observed_execution_ids) == len(scenarios) * 2
+    assert len(observed_requests) == len(scenarios) * 2 * len(M3_SPECIALISTS)
+
+    execution_ids = [
+        execution_id for execution_id, _ in observed_execution_ids
+    ]
+
+    assert len(set(execution_ids)) == len(execution_ids)
+
+    for execution_id, evidence_id in observed_execution_ids:
+        assert execution_id == evidence_id
+        assert execution_id.startswith("exec_")
+        assert execution_id not in scenario_labels
+        assert execution_id not in category_labels
+
+    for _, user_payload in observed_requests:
+        assert user_payload["evidence"]["execution_id"] in {
+            execution_id for execution_id, _ in observed_execution_ids
+        }
+
+        def assert_no_scenario_metadata(value):
+            if isinstance(value, dict):
+                for key, child in value.items():
+                    assert key not in forbidden_metadata_keys
+                    assert "scenario" not in key.casefold()
+                    assert_no_scenario_metadata(child)
+            elif isinstance(value, list):
+                for child in value:
+                    assert_no_scenario_metadata(child)
+            elif isinstance(value, str):
+                assert value not in scenario_labels
+                assert value not in category_labels
+
+        assert_no_scenario_metadata(user_payload)
+
+    assert {
+        (record["scenario_id"], record["category"], record["repetition"])
+        for record in result["results"]
+    } == {
+        (scenario.scenario_id, scenario.category, repetition)
+        for scenario in scenarios
+        for repetition in (1, 2)
+    }

@@ -5,6 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -46,6 +47,7 @@ class Settings(BaseSettings):
     # Independent AI specialist reviewers
     specialist_reviews_enabled: bool = False
     ollama_specialist_timeout_seconds: float = 45.0
+    ollama_m3_overall_timeout_seconds: float = Field(default=30.0, gt=0)
 
     @property
     def cors_origin_list(self) -> list[str]:

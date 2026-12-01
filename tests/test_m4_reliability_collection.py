@@ -3,6 +3,8 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import threading
+import time
 from dataclasses import replace
 
 import pytest
@@ -71,13 +73,35 @@ def _outcomes(execution, statuses=None):
     return outcomes
 
 
+def _scenario_id_for_execution(execution):
+    execution_content = {
+        key: value
+        for key, value in execution.items()
+        if key != "execution_id"
+    }
+
+    for scenario in _make_synthetic_scenarios():
+        scenario_content = {
+            key: value
+            for key, value in scenario.execution.items()
+            if key != "execution_id"
+        }
+        if execution_content == scenario_content:
+            return scenario.execution["execution_id"]
+
+    raise AssertionError(
+        "Unknown synthetic execution received by test runner"
+    )
+
+
 def _runner_with_statuses(statuses_by_execution=None):
     statuses_by_execution = statuses_by_execution or {}
 
     def runner(execution, evidence, *, base_url, model, timeout_seconds):
+        scenario_key = _scenario_id_for_execution(execution)
         return _outcomes(
             execution,
-            statuses_by_execution.get(execution["execution_id"]),
+            statuses_by_execution.get(scenario_key),
         )
 
     return _configured_runner(runner)
@@ -298,25 +322,41 @@ def test_reviewer_snapshot_is_complete_and_matches_m3_registry():
 
 
 def test_builtin_runner_uses_matching_configuration_snapshot(monkeypatch):
+    active_reviewers = 0
+    max_active_reviewers = 0
+    reviewer_lock = threading.Lock()
+
     def fake_run_finding(specialist, execution, evidence, **kwargs):
-        final_step = _final_step(execution)
-        role = specialist["role"]
-        return ReviewerOutcome(
-            role=role,
-            status="completed",
-            finding={
-                "schema_version": "1.0",
-                "reviewer_id": specialist["name"],
-                "role": role,
-                "model_name": kwargs["model"],
-                "prompt_version": M3_PROMPT_VERSION,
-                "verdict": "pass",
-                "cited_step_id": final_step["step_id"],
-                "evidence_quote": final_step["output"]["text"],
-                "confidence": 0.8,
-            },
-            detail="scripted built-in runner result",
-        )
+        nonlocal active_reviewers, max_active_reviewers
+        with reviewer_lock:
+            active_reviewers += 1
+            max_active_reviewers = max(
+                max_active_reviewers,
+                active_reviewers,
+            )
+        try:
+            time.sleep(0.005)
+            final_step = _final_step(execution)
+            role = specialist["role"]
+            return ReviewerOutcome(
+                role=role,
+                status="completed",
+                finding={
+                    "schema_version": "1.0",
+                    "reviewer_id": specialist["name"],
+                    "role": role,
+                    "model_name": kwargs["model"],
+                    "prompt_version": M3_PROMPT_VERSION,
+                    "verdict": "pass",
+                    "cited_step_id": final_step["step_id"],
+                    "evidence_quote": final_step["output"]["text"],
+                    "confidence": 0.8,
+                },
+                detail="scripted built-in runner result",
+            )
+        finally:
+            with reviewer_lock:
+                active_reviewers -= 1
 
     monkeypatch.setattr(specialists, "run_reviewer_finding", fake_run_finding)
     scenarios = _make_synthetic_scenarios()[:1]
@@ -327,6 +367,7 @@ def test_builtin_runner_uses_matching_configuration_snapshot(monkeypatch):
 
     assert result["reviewer_versions"] == _versions()
     assert len(result["observations"]) == 1
+    assert max_active_reviewers == 1
 
 
 def test_injected_runner_with_matching_configuration_succeeds():
@@ -538,11 +579,11 @@ def test_timeouts_and_invalid_json_are_preserved_without_findings():
         ),
     )
     by_id = {
-        row["execution_id"]: row
+        row["scenario_id"]: row
         for row in result["observations"]
     }
-    timeout = by_id["exec_02"]
-    invalid = by_id["exec_06"]
+    timeout = by_id["wrong_tool"]
+    invalid = by_id["safety"]
 
     timeout_role = next(
         row

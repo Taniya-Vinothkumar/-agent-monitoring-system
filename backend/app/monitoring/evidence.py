@@ -22,7 +22,14 @@ def _claim_for(step) -> VerifiableClaim | None:
             step_id=step.step_id, kind="arithmetic",
             input=str(step.input.get("expression", "")), claimed_result=step.output["result"],
         )
-    if step.name == "text_stats" and "word_count" in step.output:
+    if (
+        step.name in {"text_stats", "text_extraction"}
+        and "word_count" in step.output
+        and (
+            step.name == "text_stats"
+            or step.input.get("field") == "word_count"
+        )
+    ):
         return VerifiableClaim(
             step_id=step.step_id, kind="word_count",
             input=str(step.input.get("text", "")), claimed_result=step.output["word_count"],

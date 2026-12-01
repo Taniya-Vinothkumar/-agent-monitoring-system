@@ -8,40 +8,37 @@
 POST /api/tasks
    │
    ▼
-MockAgentExecutor.run(TaskRequest)          agent/executor.py       Person 1  (MOCK)
-   │   records every step via
+GuardianAgentAdapter.run_task               agent/guardian_adapter.py
+   │   constrains model planning to registered M1 tools
    ▼
-TraceRecorder  ──►  ExecutionTrace          monitoring/trace_recorder.py
+M0-A v1 trace ──► legacy ExecutionTrace
    │
    ▼
 aggregate_evidence(trace) ──► EvidenceSummary   monitoring/evidence.py
    │
-   ▼   (Pydantic models → plain dicts)
-reviewer.review_execution(execution, evidence)  reviewer/__init__.py   Person 2
-   ├─ evaluator.evaluate         six rule-based checks, score, verdict
-   ├─ audit.audit_review         audits the review itself
-   ├─ trust_calibration.calibrate_trust
-   ├─ improvement.propose_improvements
-   └─ validation.validate_review  output checked against shared/schemas/reviewer.json
+   ▼
+Deterministic reviewer                          reviewer/evaluator.py
+   │   authoritative for verdict, score, trust, and task status
    │
-   ▼   (dict → ReviewerResult, validated again by Pydantic)
-SQLite (executions, reviews)   +   data/executions/*.json, data/evaluation/*.json
+   ├─ Four-role M3 panel, validated and aggregated as advisory reviewer_result_v1
+   ├─ Optional legacy specialist results remain in the legacy review
+   ▼
+SQLite: executions + legacy reviews + separate M3 panel records
+   ├─ Existing task, execution, evidence, and review endpoints
+   └─ GET /api/executions/{execution_id}/review/v1
 ```
 
-## The boundary between the two people
+## Reviewer boundary
 
-One function, with data shapes fixed by the JSON schemas:
+The production integration passes normalized execution and evidence to the
+deterministic reviewer and M3 panel. Specialist findings cannot replace the
+deterministic verdict or trust score. M3 outcomes are validated for identity,
+schema, and evidence grounding before the separate versioned aggregate and
+per-role outcomes are persisted.
 
-```python
-reviewer.review_execution(execution: dict, evidence: dict) -> dict
-#   execution  conforms to shared/schemas/execution.json
-#   evidence   conforms to shared/schemas/evidence.json
-#   returns    conforms to shared/schemas/reviewer.json
-```
-
-`reviewer/` does not import `backend/`. The reviewer deliberately re-implements the
-arithmetic check instead of importing the agent's calculator, so it does not inherit
-the agent's bugs.
+Production M3 calls use bounded asynchronous HTTPX execution with a panel
+deadline. Synthetic reliability audits remain operator-run and do not schedule
+or authorize production tasks.
 
 ## Reviewer checks
 
@@ -88,7 +85,10 @@ No existing file or folder was renamed, moved or removed. Additions:
 | `shared/sample_data/sample_evidence.json`, `sample_execution_faulty.json`, `sample_review_faulty.json` | The evidence schema needs a sample; the faulty pair shows a reviewer catching a real error. |
 | `frontend/index.html`, `vite.config.js`, `src/styles.css`, `.env.example`, `package-lock.json` | Required by Vite or for reproducible installs. |
 
-## Not built yet (deliberately)
+## Current scope limits
 
-Real agent/LLM, authentication, background job queue (task submission is synchronous),
-database migrations, pagination, empirical trust calibration, applying improvements.
+Task submission remains synchronous. Authentication, a background job queue,
+database migrations, pagination, empirical trust calibration, and automatic
+application of reviewer improvements are not part of this flow. M2 oracle
+evaluation remains benchmark-only, and M4 reliability audits remain
+operator-run rather than production authorization policy.
