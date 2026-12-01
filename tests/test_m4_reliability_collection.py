@@ -178,7 +178,7 @@ def test_default_m3_path_keeps_existing_result_shape():
         ensure_ascii=False,
     ).encode("utf-8")
     assert hashlib.sha256(serialized).hexdigest() == (
-        "d5d3cad8504de0ca07d86370db24ae73ab20b46fef12d7cb74b88352e7e2f9fb"
+        "9b0ab2da871505c6a5c8d76672a88939557de353d2cdea58dcb281d8b9fd1e5a"
     )
 
 

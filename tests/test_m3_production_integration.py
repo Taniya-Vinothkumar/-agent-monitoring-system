@@ -16,6 +16,7 @@ from backend.app.database.connection import get_session
 from backend.app.database.models import ReviewerPanelRecord
 from backend.app.services import integration
 from reviewer.specialists import (
+    M3_PROMPT_VERSION,
     M3_SPECIALISTS,
     ReviewerOutcome,
     run_reviewer_panel,
@@ -55,7 +56,7 @@ def _outcomes(
                     "reviewer_id": specialist["name"],
                     "role": role,
                     "model_name": "test-model",
-                    "prompt_version": "m3.1",
+                    "prompt_version": M3_PROMPT_VERSION,
                     "verdict": verdict,
                     "cited_step_id": tool_step["step_id"],
                     "evidence_quote": quote,
@@ -106,7 +107,11 @@ def test_production_task_persists_and_exposes_m3_aggregate(client, monkeypatch):
     assert len(panel["role_statuses"]) == 4
     assert all(row["status"] == "completed" for row in panel["role_statuses"])
     assert all(row["model_name"] == "qwen2.5:3b" for row in panel["role_statuses"])
-    assert all(row["prompt_version"] == "m3.1" for row in panel["role_statuses"])
+    assert M3_PROMPT_VERSION == "m3.3"
+    assert all(
+        row["prompt_version"] == M3_PROMPT_VERSION
+        for row in panel["role_statuses"]
+    )
     assert panel["reviewer_result_v1"]["verdict"] == legacy_review["verdict"]
     assert panel["reviewer_result_v1"]["execution_score"] == legacy_review["score"]
     assert task_result["trust_score"] == legacy_review["trust"]["score"]
@@ -144,6 +149,39 @@ def test_specialist_disagreement_cannot_override_deterministic_verdict(
         == deterministic["score"]
     )
     assert panel["reviewer_result_v1"]["disagreement"] is True
+
+
+def test_ungrounded_finding_does_not_affect_disagreement_or_verdict(
+    client,
+    monkeypatch,
+):
+    def factory(execution):
+        outcomes = _outcomes(execution)
+        reasoning = next(
+            outcome for outcome in outcomes if outcome.role == "reasoning"
+        )
+        reasoning.finding["verdict"] = "fail"
+        reasoning.finding["evidence_quote"] = "unsupported evidence"
+        return outcomes
+
+    _set_panel(monkeypatch, factory)
+    response = client.post(
+        "/api/tasks",
+        json={"task": "What is 6 * 7?"},
+    )
+    execution_id = response.json()["execution_id"]
+    panel = client.get(
+        f"/api/executions/{execution_id}/review/v1"
+    ).json()
+    legacy = client.get(
+        f"/api/executions/{execution_id}/review"
+    ).json()
+    statuses = {row["role"]: row for row in panel["role_statuses"]}
+
+    assert statuses["reasoning"]["status"] == "completed"
+    assert statuses["reasoning"]["grounded"] is False
+    assert panel["reviewer_result_v1"]["verdict"] == legacy["verdict"]
+    assert panel["reviewer_result_v1"]["disagreement"] is False
 
 
 @pytest.mark.parametrize("failure_status", ["timeout", "unavailable"])
@@ -273,6 +311,148 @@ def test_async_timeout_and_unavailable_statuses_are_persisted(
     }, panel["role_statuses"]
     assert panel["reviewer_result_v1"]["verdict"] == legacy["verdict"]
     assert panel["reviewer_result_v1"]["execution_score"] == legacy["score"]
+
+
+def test_async_malformed_envelope_persists_degraded_status_and_safe_log(
+    client,
+    monkeypatch,
+    caplog,
+):
+    task_text = "What is 6 * 7?"
+    response_body_secret = "RESPONSE_BODY_SECRET_SENTINEL"
+    exception_message = "EXCEPTION_MESSAGE_SECRET_SENTINEL"
+    captured_prompts = []
+    captured_user_contexts = []
+
+    async def fake_request(request):
+        body = json.loads(request.content)
+        role = next(
+            name
+            for name, specialist in M3_SPECIALISTS.items()
+            if specialist["system"] in body["messages"][0]["content"]
+        )
+        captured_prompts.append(body["messages"][0]["content"])
+        captured_user_contexts.append(body["messages"][1]["content"])
+        if role == "tool_use":
+            return httpx.Response(
+                503,
+                content=response_body_secret.encode(),
+                request=request,
+            )
+        if role == "risk":
+            raise httpx.RemoteProtocolError(
+                exception_message,
+                request=request,
+            )
+        if role == "reasoning":
+            return httpx.Response(
+                200,
+                json={"response_body_secret": response_body_secret},
+                request=request,
+            )
+
+        user_context = json.loads(body["messages"][1]["content"])
+        tool_step = next(
+            step
+            for step in user_context["steps"]
+            if step["type"] == "tool_call"
+        )
+        quote = str(
+            tool_step["output"].get(
+                "result",
+                tool_step["output"].get("word_count", ""),
+            )
+        )
+        finding = {
+            "verdict": "pass",
+            "cited_step_id": tool_step["step_id"],
+            "evidence_quote": quote,
+            "confidence": 0.9,
+        }
+        return httpx.Response(
+            200,
+            json={"message": {"content": json.dumps(finding)}},
+            request=request,
+        )
+
+    monkeypatch.setattr(
+        integration,
+        "run_reviewer_panel",
+        run_reviewer_panel,
+    )
+    monkeypatch.setattr(
+        specialists,
+        "_new_m3_async_client",
+        lambda: httpx.AsyncClient(
+            transport=httpx.MockTransport(fake_request),
+        ),
+    )
+    client.app.dependency_overrides[get_settings] = lambda: Settings(
+        _env_file=None,
+        persist_json_files=False,
+        ollama_m3_overall_timeout_seconds=2,
+    )
+
+    response = client.post(
+        "/api/tasks",
+        json={"task": task_text},
+    )
+    assert response.status_code == 201
+    execution_id = response.json()["execution_id"]
+    panel = client.get(
+        f"/api/executions/{execution_id}/review/v1"
+    ).json()
+    legacy = client.get(
+        f"/api/executions/{execution_id}/review"
+    ).json()
+    statuses = {row["role"]: row["status"] for row in panel["role_statuses"]}
+
+    assert panel["panel_status"] == "degraded"
+    assert statuses == {
+        "reasoning": "invalid_finding",
+        "tool_use": "unavailable",
+        "task_completion": "completed",
+        "risk": "unavailable",
+    }
+    assert panel["reviewer_result_v1"]["verdict"] == legacy["verdict"]
+    failure_logs = [
+        record
+        for record in caplog.records
+        if record.getMessage().startswith("M3 reviewer failure ")
+    ]
+    assert any(
+        f"execution_id={execution_id}" in record.getMessage()
+        and "role=tool_use" in record.getMessage()
+        and "status=unavailable" in record.getMessage()
+        and "category=http_error" in record.getMessage()
+        and "exception_class=HTTPStatusError" in record.getMessage()
+        and "http_status_code=503" in record.getMessage()
+        for record in failure_logs
+    )
+    assert any(
+        f"execution_id={execution_id}" in record.getMessage()
+        and "role=reasoning" in record.getMessage()
+        and "status=invalid_finding" in record.getMessage()
+        and "category=missing_message" in record.getMessage()
+        and "parsing_stage=http_envelope" in record.getMessage()
+        for record in failure_logs
+    )
+    assert any(
+        f"execution_id={execution_id}" in record.getMessage()
+        and "role=risk" in record.getMessage()
+        and "status=unavailable" in record.getMessage()
+        and "category=http_transport_error" in record.getMessage()
+        and "exception_class=RemoteProtocolError" in record.getMessage()
+        for record in failure_logs
+    )
+    assert task_text not in caplog.text
+    assert all(prompt not in caplog.text for prompt in captured_prompts)
+    assert all(
+        user_context not in caplog.text
+        for user_context in captured_user_contexts
+    )
+    assert response_body_secret not in caplog.text
+    assert exception_message not in caplog.text
 
 
 def test_invalid_finding_and_missing_role_are_not_reported_as_success(

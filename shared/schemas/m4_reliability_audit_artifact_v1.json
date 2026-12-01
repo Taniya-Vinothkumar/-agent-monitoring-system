@@ -727,7 +727,8 @@
             "cited_step_not_found",
             "duplicate_step_id",
             "null_cited_step_id",
-            "invalid_cited_step_id"
+            "invalid_cited_step_id",
+            "not_applicable"
           ]
         },
         "quote_grounding_status": {

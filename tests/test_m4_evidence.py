@@ -211,6 +211,8 @@ def test_missing_reviewer_has_no_fabricated_finding_and_reduces_coverage():
     assert risk["classification"] == "missing"
     assert not risk["finding_present"]
     assert risk["schema_valid"] is None
+    assert risk["citation_valid"] is None
+    assert risk["citation_status"] == "not_applicable"
     assert result["reviewer_coverage"]["missing_roles"] == ["risk"]
     assert result["reviewer_coverage"]["valid_completion_rate"] == 0.75
 

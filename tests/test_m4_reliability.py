@@ -853,7 +853,12 @@ def test_reviewer_model_prompt_strata_are_not_pooled_and_null_is_preserved():
 def test_different_prompt_versions_form_distinct_strata():
     base = _make_synthetic_scenarios()[1]
     variant = _variant(base, "wrong_tool_prompt_variant", "Prompt variant.")
-    first = _run((base,), prompt_version="m3.1")
+    first = _run((base,), prompt_version=M3_PROMPT_VERSION)
+    first_observation = _rewrite_observation_versions(
+        first["observations"][0],
+        model_name=MODEL,
+        prompt_version="m3.1",
+    )
     second = _run((variant,), prompt_version=M3_PROMPT_VERSION)
     second_observation = _rewrite_observation_versions(
         second["observations"][0],
@@ -861,7 +866,7 @@ def test_different_prompt_versions_form_distinct_strata():
         prompt_version="m3.2",
     )
     catalogs = first["catalog"] + second["catalog"]
-    observations = first["observations"] + [second_observation]
+    observations = [first_observation, second_observation]
     for entry, observation in zip(catalogs, observations):
         entry["independence_group_id"] = "shared-prompt-group"
         observation["independence_group_id"] = "shared-prompt-group"

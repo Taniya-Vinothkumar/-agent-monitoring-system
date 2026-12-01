@@ -142,19 +142,42 @@ def _run_m3_panel(
             overall_timeout_seconds=settings.ollama_m3_overall_timeout_seconds,
         )
     except Exception as exc:
-        logger.exception(
-            "M3 reviewer execution failed for %s",
+        logger.error(
+            "M3 reviewer execution failed execution_id=%s exception_class=%s",
             trace_dict.get("execution_id"),
+            type(exc).__name__,
         )
         outcomes = [
             ReviewerOutcome(
                 role=role,
                 status="unavailable",
                 finding=None,
-                detail=f"M3 reviewer execution failed: {type(exc).__name__}",
+                detail=(
+                    "M3 reviewer failure: "
+                    f"role={role} status=unavailable "
+                    + (
+                        f"execution_id={trace_dict['execution_id']} "
+                        if isinstance(trace_dict.get("execution_id"), str)
+                        else ""
+                    )
+                    + "category=unexpected_execution_exception "
+                    + f"exception_class={type(exc).__name__}"
+                ),
             )
             for role in M3_SPECIALISTS
         ]
+
+    for outcome in outcomes:
+        if isinstance(outcome, ReviewerOutcome) and outcome.status != "completed":
+            diagnostics = (
+                outcome.detail.removeprefix("M3 reviewer failure: ")
+                if outcome.detail.startswith("M3 reviewer failure: ")
+                else (
+                    f"role={outcome.role} status={outcome.status} "
+                    f"category={outcome.status}"
+                )
+            )
+            logger.warning("M3 reviewer failure %s", diagnostics)
 
     try:
         panel = validate_reviewer_panel(outcomes, trace_dict)

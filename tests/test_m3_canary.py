@@ -19,6 +19,7 @@ from reviewer.m3_canary import (
     run_m3_canary_suite,
 )
 from reviewer.specialists import (
+    M3_PROMPT_VERSION,
     M3_SPECIALISTS,
     ReviewerOutcome,
     run_reviewer_panel,
@@ -54,7 +55,7 @@ def _finding(
         "reviewer_id": M3_SPECIALISTS[role]["name"],
         "role": role,
         "model_name": "test-model",
-        "prompt_version": "m3.1",
+        "prompt_version": M3_PROMPT_VERSION,
         "verdict": verdict,
         "cited_step_id": cited_step_id if grounded else None,
         "evidence_quote": evidence_quote,

@@ -354,6 +354,21 @@ def test_verify_rejects_malformed_schema_invalid_and_tampered_artifacts(bundle):
         artifact_store.verify_artifact(invalid)
 
 
+def test_not_applicable_citation_is_schema_valid_but_invalid_status_is_rejected(bundle):
+    observation = bundle["collection"]["observations"][0]
+    role_result = observation["m4_2_report"]["role_results"][0]
+    role_result["citation_valid"] = None
+    role_result["citation_status"] = "not_applicable"
+
+    artifact = artifact_store.build_audit_artifact(bundle)
+    assert artifact_store.verify_artifact(artifact)["payload"]["collection"]["observations"][0]["m4_2_report"]["role_results"][0]["citation_status"] == "not_applicable"
+
+    invalid = copy.deepcopy(artifact)
+    invalid["payload"]["collection"]["observations"][0]["m4_2_report"]["role_results"][0]["citation_status"] = "made_up_citation_status"
+    with pytest.raises(artifact_store.ArtifactValidationError, match="schema validation"):
+        artifact_store.verify_artifact(invalid)
+
+
 def test_collision_does_not_modify_existing_artifact_or_leave_temp_file(
     bundle,
     tmp_path,
