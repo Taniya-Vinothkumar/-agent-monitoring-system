@@ -105,7 +105,40 @@ def test_authorization_rejects_malformed_evidence(client):
     assert "exactly one verifiable arithmetic claim" in response.json()["detail"]
 
 
-def test_authorization_runs_with_ten_distinct_executions(client):
+def test_authorization_rejects_tampered_evidence(client):
+    from backend.app.database.models import ExecutionRecord
+    from backend.app.database.connection import get_session
+
+    execution_ids = _create_source_executions(client, 10)
+    session_generator = client.app.dependency_overrides[get_session]()
+    session = next(session_generator)
+    try:
+        record = session.get(ExecutionRecord, execution_ids[0])
+        record.evidence = {
+            **record.evidence,
+            "verifiable_claims": [
+                {
+                    **record.evidence["verifiable_claims"][0],
+                    "claimed_result": 999999,
+                }
+            ],
+        }
+        session.commit()
+    finally:
+        try:
+            next(session_generator)
+        except StopIteration:
+            pass
+
+    response = client.post(
+        "/api/reviewer/authorize",
+        json={"execution_ids": execution_ids},
+    )
+    assert response.status_code == 422
+    assert "does not match" in response.json()["detail"]
+
+
+def test_ordinary_executions_return_advisory_without_authorization(client):
     execution_ids = _create_source_executions(client, 10)
 
     response = client.post(
@@ -117,42 +150,18 @@ def test_authorization_runs_with_ten_distinct_executions(client):
 
     body = response.json()
 
-    assert body["status"] == "completed"
+    assert body["status"] == "advisory"
     assert body["source_execution_count"] == 10
-    assert body["unique_source_cases"] == 10
-    assert body["canary_summary"]["total_scenarios"] == 60
+    assert body["unique_source_cases"] == 0
+    assert body["canary_summary"]["total_scenarios"] == 0
     assert body["canary_summary"]["repetitions_are_independent"] is False
-
-    assert body["reliability"]["reviewers"]
-    assert body["authorization_decisions"]
-
-    expected_decisions = (
-        len(body["reliability"]["reviewers"]) * 5
-    )
-    assert len(body["authorization_decisions"]) == expected_decisions
-
-    for decision in body["authorization_decisions"]:
-        assert "reviewer" in decision
-        assert "category" in decision
-        assert "authorized" in decision
-        assert isinstance(decision["authorized"], bool)
+    assert body["reliability"] == {}
+    assert body["authorization_decisions"] == []
+    assert "Independent ground truth" in body["message"]
 
 
-def test_authorization_specialists_default_to_disabled(client, monkeypatch):
-    from backend.app.services import authorization
-
+def test_authorization_specialists_default_to_disabled(client):
     execution_ids = _create_source_executions(client, 10)
-
-    original = authorization.run_canary_suite
-    captured = {}
-
-    def spy(*args, **kwargs):
-        captured["include_specialists"] = kwargs.get(
-            "include_specialists"
-        )
-        return original(*args, **kwargs)
-
-    monkeypatch.setattr(authorization, "run_canary_suite", spy)
 
     response = client.post(
         "/api/reviewer/authorize",
@@ -160,7 +169,7 @@ def test_authorization_specialists_default_to_disabled(client, monkeypatch):
     )
 
     assert response.status_code == 200, response.text
-    assert captured["include_specialists"] is False
+    assert response.json()["status"] == "advisory"
 
 
 def test_authorization_blocks_ten_ids_with_identical_evidence(client):
@@ -180,17 +189,9 @@ def test_authorization_blocks_ten_ids_with_identical_evidence(client):
     )
 
     assert response.status_code == 200, response.text
-
     body = response.json()
-
-    assert body["source_execution_count"] == 10
-    assert body["unique_source_cases"] == 1
-
-    assert body["authorization_decisions"]
-    assert all(
-        decision["authorized"] is False
-        for decision in body["authorization_decisions"]
-    )
+    assert body["status"] == "advisory"
+    assert body["authorization_decisions"] == []
 
 
 def test_authorization_rejects_specialists_when_disabled(client):
@@ -230,3 +231,11 @@ def test_authorization_limits_specialist_source_executions(client):
 
     assert response.status_code == 422
     assert "at most 10 source executions" in response.json()["detail"]
+
+
+def test_advisory_authorization_does_not_disable_reviewer_panel(client):
+    execution_id = _create_source_executions(client, 1)[0]
+    response = client.get(f"/api/executions/{execution_id}/review/v1")
+    assert response.status_code == 200, response.text
+    assert response.json()["panel_status"] in {"completed", "degraded"}
+    assert response.json()["reviewer_result_v1"] is not None

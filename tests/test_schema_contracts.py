@@ -20,6 +20,16 @@ SCHEMA_NAMES = (
     "patch_contract",
     "version",
     "reviewer_trust_profile",
+    "m5_patch_generation_request",
+    "m5_patch_application_request",
+    "m5_patch_application_response",
+    "m6_structural_validation_request",
+    "m6_structural_validation_response",
+    "m6_dataset_integrity_response",
+    "m6_comparison_request",
+    "m6_comparison_response",
+    "m6_audit_request",
+    "m6_audit_response",
 )
 
 

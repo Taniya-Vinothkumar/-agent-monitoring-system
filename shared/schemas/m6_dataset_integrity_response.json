@@ -1,0 +1,121 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "report_type": {
+      "const": "m6_held_out_integrity_validation_v1",
+      "title": "Report Type",
+      "type": "string"
+    },
+    "dataset_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Dataset Id"
+    },
+    "validation_status": {
+      "enum": [
+        "passed",
+        "rejected"
+      ],
+      "title": "Validation Status",
+      "type": "string"
+    },
+    "validation_scope": {
+      "const": "read_only_full_dataset_integrity",
+      "title": "Validation Scope",
+      "type": "string"
+    },
+    "checks": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Checks",
+      "type": "array"
+    },
+    "rejection_reasons": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Rejection Reasons",
+      "type": "array"
+    },
+    "task_count": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Task Count"
+    },
+    "held_out_count": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Held Out Count"
+    },
+    "dataset_payload_digest": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Dataset Payload Digest"
+    },
+    "held_out_task_id_digest": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Held Out Task Id Digest"
+    },
+    "held_out_task_payload_digest": {
+      "title": "Held Out Task Payload Digest",
+      "type": "null"
+    },
+    "stages": {
+      "additionalProperties": true,
+      "title": "Stages",
+      "type": "object"
+    }
+  },
+  "required": [
+    "report_type",
+    "dataset_id",
+    "validation_status",
+    "validation_scope",
+    "checks",
+    "rejection_reasons",
+    "task_count",
+    "held_out_count",
+    "dataset_payload_digest",
+    "held_out_task_id_digest",
+    "held_out_task_payload_digest",
+    "stages"
+  ],
+  "title": "M6DatasetIntegrityResponse",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guardianloop.local/schemas/m6_dataset_integrity_response.json"
+}

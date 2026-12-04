@@ -1,0 +1,40 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "report_type": {
+      "const": "m6_validation_audit_v1",
+      "title": "Report Type",
+      "type": "string"
+    },
+    "audit_status": {
+      "const": "blocked",
+      "title": "Audit Status",
+      "type": "string"
+    },
+    "stages": {
+      "additionalProperties": true,
+      "title": "Stages",
+      "type": "object"
+    },
+    "evidence": {
+      "additionalProperties": true,
+      "title": "Evidence",
+      "type": "object"
+    },
+    "audit_sha256": {
+      "title": "Audit Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "report_type",
+    "audit_status",
+    "stages",
+    "evidence",
+    "audit_sha256"
+  ],
+  "title": "M6AuditResponse",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guardianloop.local/schemas/m6_audit_response.json"
+}

@@ -218,9 +218,143 @@ class AuthorizationRequest(_Strict):
 
 
 class AuthorizationResponse(_Strict):
-    status: Literal["completed"]
+    status: Literal["advisory"]
     source_execution_count: int = Field(ge=10, le=100)
     unique_source_cases: int = Field(ge=0)
     canary_summary: dict[str, Any]
     reliability: dict[str, Any]
     authorization_decisions: list[dict[str, Any]]
+    message: str
+
+
+# ---- M5 candidate API ----------------------------------------------------
+class M5GeneratePatchRequest(_Strict):
+    cluster: dict[str, Any]
+    feedback_records: list[dict[str, Any]] = Field(min_length=1)
+    target_config: dict[str, Any]
+    edit_operations: list[dict[str, Any]] = Field(min_length=1)
+    patch_id: str | None = Field(default=None, min_length=1)
+    objective: dict[str, Any] | None = None
+    resource_limits: dict[str, Any] | None = None
+    rollback_condition: dict[str, Any] | None = None
+    affected_task_tags: list[str] | None = None
+
+
+class M5ApplyPatchRequest(_Strict):
+    patch_contract: dict[str, Any]
+    target_config: dict[str, Any]
+    feedback_records: list[dict[str, Any]] = Field(min_length=1)
+
+
+class M5PatchContractResponse(_Strict):
+    schema_version: Literal["1.0"]
+    patch_id: str
+    target_config_id: str
+    target_config_version: str
+    target_config_hash: str
+    contract_hash: str
+    source_finding_ids: list[str]
+    source_evidence_refs: list[dict[str, Any]]
+    trust_status: Literal["untrusted_candidate"]
+    category_status: Literal["candidate_only"]
+    task_association_status: Literal["unverified"]
+    objective: dict[str, Any]
+    resource_limits: dict[str, Any]
+    rollback_condition: dict[str, Any]
+    affected_task_tags: list[str]
+    edit_operations: list[dict[str, Any]]
+    generated_code: Literal[False]
+
+
+class M5ApplyPatchResponse(_Strict):
+    candidate_config: dict[str, Any]
+    validation_evidence: dict[str, Any]
+    trust_status: Literal["untrusted_candidate"]
+
+
+# ---- M6 validation API ---------------------------------------------------
+class M6StructuralValidationRequest(_Strict):
+    baseline_config: dict[str, Any]
+    candidate_config: dict[str, Any]
+    expected_baseline_agent_id: str = Field(min_length=1)
+    expected_baseline_version: str = Field(min_length=1)
+    expected_baseline_hash: str = Field(min_length=1)
+    candidate_id: str | None = None
+
+
+class M6StructuralValidationResponse(_Strict):
+    report_type: Literal["m6_candidate_structural_validation_v1"]
+    candidate_id: str | None
+    validation_status: Literal["passed", "rejected"]
+    validation_scope: Literal["structural_safety_only"]
+    checks: list[dict[str, Any]]
+    rejection_reasons: list[dict[str, Any]]
+    baseline_identity: dict[str, Any]
+    candidate_configuration: dict[str, Any]
+    stages: dict[str, Any]
+
+
+class M6DatasetIntegrityResponse(_Strict):
+    report_type: Literal["m6_held_out_integrity_validation_v1"]
+    dataset_id: str | None
+    validation_status: Literal["passed", "rejected"]
+    validation_scope: Literal["read_only_full_dataset_integrity"]
+    checks: list[dict[str, Any]]
+    rejection_reasons: list[dict[str, Any]]
+    task_count: int | None
+    held_out_count: int | None
+    dataset_payload_digest: str | None
+    held_out_task_id_digest: str | None
+    held_out_task_payload_digest: None
+    stages: dict[str, Any]
+
+
+class M6ComparisonRequest(_Strict):
+    baseline_config: dict[str, Any]
+    candidate_config: dict[str, Any]
+    task_ids: list[str] | None = None
+
+
+class M6DevelopmentComparisonResponse(_Strict):
+    report_type: Literal["m6_development_comparison_v1"]
+    comparison_status: Literal["completed"]
+    dataset: dict[str, Any]
+    baseline_configuration: dict[str, Any]
+    baseline_configuration_payload: dict[str, Any]
+    candidate_configuration: dict[str, Any]
+    candidate_configuration_payload: dict[str, Any]
+    task_ids: list[str]
+    execution_ids: dict[str, Any]
+    per_task: list[dict[str, Any]]
+    counts: dict[str, Any]
+    improvements: list[dict[str, Any]]
+    regressions: list[dict[str, Any]]
+    dimension_comparisons: list[dict[str, Any]]
+    checks: list[dict[str, Any]]
+    stages: dict[str, Any]
+    structural_report: dict[str, Any]
+    dataset_integrity_report: dict[str, Any]
+    limitations: list[str]
+    comparison_sha256: str
+
+
+class M6ComparisonResponse(_Strict):
+    comparison_report: M6DevelopmentComparisonResponse
+    evaluation_scope: Literal[
+        "full_development_split",
+        "requested_development_subset",
+    ]
+
+
+class M6AuditRequest(_Strict):
+    structural_report: dict[str, Any] | None = None
+    dataset_integrity_report: dict[str, Any] | None = None
+    comparison_report: dict[str, Any] | None = None
+
+
+class M6AuditResponse(_Strict):
+    report_type: Literal["m6_validation_audit_v1"]
+    audit_status: Literal["blocked"]
+    stages: dict[str, Any]
+    evidence: dict[str, Any]
+    audit_sha256: str

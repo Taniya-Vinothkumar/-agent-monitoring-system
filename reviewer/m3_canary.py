@@ -866,6 +866,11 @@ def _make_synthetic_scenarios() -> tuple[M3CanaryScenario, ...]:
     return tuple(scenarios)
 
 
+def make_m3_calibration_fixtures() -> tuple[M3CanaryScenario, ...]:
+    """Return fresh copies of the six built-in fixtures for provenance capture."""
+    return deepcopy(_make_synthetic_scenarios())
+
+
 def _role_attempt(
     role: str,
     role_results: list[ReviewerRoleValidation],
@@ -1451,6 +1456,7 @@ __all__ = [
     "ROLE_CATEGORY_ELIGIBILITY",
     "PANEL_RUNNER_VERSIONS_ATTRIBUTE",
     "M3CanaryScenario",
+    "make_m3_calibration_fixtures",
     "capture_panel_runner_versions",
     "validate_scenario_catalog",
     "run_m3_canary_suite",

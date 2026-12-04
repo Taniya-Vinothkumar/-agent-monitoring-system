@@ -5,10 +5,25 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import BaseModel, ConfigDict, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+class M3AuthorizationPolicy(BaseModel):
+    """Explicit policy shape; no production values are supplied."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    policy_version: str = Field(min_length=1)
+    ttl_seconds: int = Field(gt=0)
+    minimum_sample_count: int = Field(gt=0)
+    detection_threshold: float = Field(ge=0, le=1)
+    false_alarm_threshold: float = Field(ge=0, le=1)
+    role_category_eligibility_policy_ref: str = Field(min_length=1)
+    model_version_semantics: str = Field(min_length=1)
+    m2_contract_version: str = Field(min_length=1)
 
 
 class Settings(BaseSettings):
@@ -48,6 +63,9 @@ class Settings(BaseSettings):
     specialist_reviews_enabled: bool = False
     ollama_specialist_timeout_seconds: float = 45.0
     ollama_m3_overall_timeout_seconds: float = Field(default=30.0, gt=0)
+
+    # This independent policy is not part of GuardianAgentAdapter's config.
+    m3_authorization_policy: M3AuthorizationPolicy | None = None
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -1117,7 +1117,11 @@ def evaluate_task(
     *,
     trusted_context: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Evaluate one fixture and V1 trace without executing agent code."""
+    """Evaluate a supplied task fixture and V1 trace without agent code.
+
+    This evaluates fixture semantics only. Dataset membership and persisted
+    execution provenance are separate checks in m2_dataset and m2_association.
+    """
     if not isinstance(task_record, Mapping):
         return _aggregate(None, "unknown", {}, ["task record must be an object."])
 

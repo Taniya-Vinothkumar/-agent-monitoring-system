@@ -11,6 +11,7 @@ import json
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -33,10 +34,13 @@ from backend.app.api.m3_schemas import (
 from backend.app.config import Settings
 from backend.app.database.models import (
     ExecutionRecord,
+    ExecutionConfigurationProvenanceRecord,
+    M2ExecutionAssociationRecord,
     ReviewerPanelRecord,
     ReviewRecord,
 )
 from backend.app.monitoring.evidence import aggregate_evidence
+from backend.app.benchmarks.m2_dataset import M2DatasetError, load_m2_dataset
 from reviewer import review_execution
 from reviewer.aggregation import aggregate_reviewer_panel
 from reviewer.panel_validation import PanelValidationResult, validate_reviewer_panel
@@ -236,15 +240,89 @@ def process_task(
 ) -> tuple[ExecutionTrace, EvidenceSummary, ReviewerResult]:
     """Execute a task using the configured agent and review its output."""
 
+    return _process_task(request, session, settings)
+
+
+def process_benchmark_task(
+    task_id: str,
+    session: Session,
+    settings: Settings,
+    *,
+    task_text: str | None = None,
+    dataset_dir: str | Path | None = None,
+    agent_config: dict | None = None,
+    commit: bool = True,
+) -> tuple[ExecutionTrace, EvidenceSummary, ReviewerResult, dict]:
+    """Execute only canonical task text and atomically persist its M2 link."""
+    dataset = load_m2_dataset(dataset_dir)
+    task_record = dataset.task(task_id)
+    canonical_text = task_record["text"]
+    if task_text is not None and task_text != canonical_text:
+        raise M2DatasetError("Caller-supplied task text differs from canonical M2 task")
+    try:
+        result = _process_task(
+            TaskRequest(task=canonical_text), session, settings,
+            benchmark=(dataset, task_record),
+            agent_config=agent_config,
+            commit=commit,
+        )
+        trace, evidence, review = result
+        association = session.get(M2ExecutionAssociationRecord, trace.execution_id)
+        if association is None:
+            raise M2DatasetError("Benchmark execution association was not persisted")
+        return trace, evidence, review, {
+            "execution_id": association.execution_id,
+            "dataset_id": association.dataset_id,
+            "dataset_digest": association.dataset_digest,
+            "task_id": association.task_id,
+            "task_digest": association.task_digest,
+            "schema_version": association.schema_version,
+        }
+    except Exception:
+        if commit:
+            session.rollback()
+        raise
+
+
+def _process_task(
+    request: TaskRequest,
+    session: Session,
+    settings: Settings,
+    *,
+    benchmark: tuple[Any, dict] | None = None,
+    agent_config: dict | None = None,
+    commit: bool = True,
+) -> tuple[ExecutionTrace, EvidenceSummary, ReviewerResult]:
+
     # Step 1: Run the configured agent through the frozen adapter.
-    adapter = GuardianAgentAdapter(settings)
+    adapter = GuardianAgentAdapter(settings, config=agent_config)
+    active_config = adapter.get_config()
+    from backend.app.agent.guardian_adapter import canonical_config_hash
+    active_config_hash = canonical_config_hash(active_config)
     versioned_trace = adapter.run_task(
         {
             "text": request.task,
             "fault_injection": request.fault_injection,
         }
     )
+    if (
+        not isinstance(versioned_trace, dict)
+        or not isinstance(versioned_trace.get("agent"), dict)
+        or versioned_trace["agent"].get("name") != active_config["agent_id"]
+        or versioned_trace.get("config_version") != active_config["config_version"]
+    ):
+        raise ValueError("Execution trace identity does not match active configuration")
+    config_provenance = ExecutionConfigurationProvenanceRecord(
+        execution_id=versioned_trace["execution_id"],
+        agent_id=active_config["agent_id"],
+        config_version=active_config["config_version"],
+        config_hash=active_config_hash,
+    )
     trace = ExecutionTrace.model_validate(v1_trace_to_legacy(versioned_trace))
+    if benchmark is not None and trace.task != benchmark[1]["text"]:
+        if commit:
+            session.rollback()
+        raise M2DatasetError("Executed task text does not match canonical M2 task")
 
     # Step 2: Aggregate evidence.
     evidence = aggregate_evidence(trace)
@@ -301,6 +379,10 @@ def process_task(
             evidence=evidence_dict,
         )
     )
+    # The provenance row has a foreign key to this execution. Flush in
+    # dependency order while retaining the enclosing atomic transaction.
+    session.flush()
+    session.add(config_provenance)
 
     # Step 9: Persist complete legacy reviewer result.
     session.add(
@@ -326,10 +408,27 @@ def process_task(
         )
     )
 
-    session.commit()
+    if benchmark is not None:
+        dataset, task_record = benchmark
+        session.add(M2ExecutionAssociationRecord(
+            execution_id=trace.execution_id,
+            dataset_id=dataset.dataset_id,
+            dataset_digest=dataset.dataset_digest,
+            task_id=task_record["task_id"],
+            task_digest=dataset.task_digest(task_record["task_id"]),
+            schema_version=dataset.schema_version,
+            created_at=review.created_at,
+        ))
+
+    if commit:
+        try:
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
 
     # Step 10: Optionally save JSON artifacts.
-    if settings.persist_json_files:
+    if commit and settings.persist_json_files:
         _write_json(
             settings.data_dir / "executions",
             trace.execution_id,

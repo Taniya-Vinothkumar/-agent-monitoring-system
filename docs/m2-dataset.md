@@ -1,7 +1,8 @@
 # GuardianLoop M2 Dataset
 
 This directory contains the approved M2 dataset and its deterministic trace
-oracle. It does not contain a benchmark runner or result reporter.
+oracle. The strict backend loader (`backend/app/benchmarks/m2_dataset.py`)
+validates its canonical files before benchmark execution and M6 integrity use.
 
 ## Files
 
@@ -80,6 +81,53 @@ Held-out IDs are sorted, joined by newline, and hashed with SHA-256. The list
 ends with one trailing newline. This hash proves integrity only; it does not
 provide secrecy. Held-out task text remains readable to anyone with repository
 access.
+
+The loader also verifies a reviewed full-payload digest pinned in code. Task and
+fixture records are serialized as UTF-8 JSON with sorted keys, compact
+separators, `ensure_ascii=False`, and `allow_nan=False`. A task digest covers
+the complete task object, including oracle expectations. The dataset digest
+covers the canonical manifest digest, task-list digest, failure-fixture-list
+digest, dataset ID, schema version, and held-out ID digest. Manifest digest uses
+the same canonical JSON convention. These hashes detect payload changes against the reviewed lock;
+they do not make repository files or database rows cryptographically immutable.
+
+## Execution Association
+
+The service-level `process_benchmark_task(task_id, ...)` resolves task text only
+from a verified canonical dataset and commits the normal execution, review
+artifacts, and one `m2_execution_associations` row in one transaction. The row
+stores execution ID, dataset ID and digest, task ID and complete task digest,
+schema version, and creation time. `verify_execution_association` reloads
+canonical data and checks these fields and persisted execution text. Ordinary
+`/tasks` requests remain unassociated. Legacy executions remain unassociated
+and cannot be promoted by comparing task strings.
+
+M5 checks this association at its database-backed evidence boundary and
+continues to produce candidate-only results; M3 reviewer authorization remains
+fail-closed. M6 uses the same loader to report dataset integrity separately
+from performance validation. Dataset integrity does not establish task
+performance; no performance run, reviewer authorization, activation, or
+deployment is implied.
+
+### JSON Artifact Write Failure
+
+JSON artifacts are written after the database transaction commits. If an
+artifact write fails, the benchmark service reports the write exception, but
+the execution, review, reviewer panel, and association rows remain committed;
+the database rollback attempted while propagating the exception cannot undo a
+completed commit. The persisted association still verifies successfully. This
+leaves database state ahead of the optional JSON artifact directory, and a
+blind retry can create a second execution because the caller may not receive
+the committed execution ID.
+
+For recovery, treat the database and verified association as the source of
+truth. Reconcile by execution ID and rewrite only artifacts that can be
+faithfully reconstructed from persisted records. Do not rerun the benchmark as
+a repair action. The current database does not retain every `executions_v1`
+payload needed to reconstruct that artifact exactly, so that file may require
+manual investigation if its write failed. A durable outbox or transactionally
+coordinated artifact store would address this broader delivery gap, but is
+outside this implementation.
 
 ## Unsupported Tasks
 
