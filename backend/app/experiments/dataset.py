@@ -150,6 +150,9 @@ class ExperimentDataset:
         manifest = _read_manifest(manifest_path)
         records = _read_jsonl(task_path)
         self._validate_manifest(manifest)
+        self._validate_manifest_file_bindings(
+            manifest, task_path, held_out_ids_path
+        )
         self._validate_records(records)
         self._validate_manifest_counts(manifest, records)
 
@@ -338,20 +341,70 @@ class ExperimentDataset:
                 "Malformed manifest held_out_ids_sha256: expected a string."
             )
 
+    def _validate_manifest_file_bindings(
+        self,
+        manifest: Mapping[str, Any],
+        task_path: Path,
+        held_out_ids_path: Path,
+    ) -> None:
+        for field, actual_path in (
+            ("task_file", task_path),
+            ("held_out_ids_file", held_out_ids_path),
+        ):
+            declared = manifest[field]
+            if (
+                not isinstance(declared, str)
+                or not declared.strip()
+                or declared in {".", ".."}
+                or "/" in declared
+                or "\\" in declared
+            ):
+                raise DatasetValidationError(
+                    f"Malformed manifest {field}: expected a safe filename."
+                )
+            if declared != actual_path.name:
+                raise DatasetValidationError(
+                    f"Manifest {field} does not match the loaded file: "
+                    f"declared={declared!r}, loaded={actual_path.name!r}."
+                )
+
     def _validate_records(self, records: list[dict[str, Any]]) -> None:
-        required = {"schema_version", "task_id", "text", "tier", "split", "tags", "oracle"}
+        required = {
+            "schema_version",
+            "task_id",
+            "text",
+            "tier",
+            "split",
+            "tags",
+            "oracle",
+        }
+        oracle_keys = {"rule_reference", "expected_outcome"}
         ids: set[str] = set()
+        base_splits: dict[str, str] = {}
+
+        # Reuse the authoritative M2 fixture contract rather than maintaining
+        # a second implementation of its tool-specific validation rules.
+        from backend.app.benchmarks.m2_oracle import _fixture_errors
+
         for index, record in enumerate(records, start=1):
             missing = sorted(required - set(record))
-            if missing:
+            extra = sorted(set(record) - required)
+            if missing or extra:
+                details = []
+                if missing:
+                    details.append("missing fields: " + ", ".join(missing))
+                if extra:
+                    details.append("unexpected fields: " + ", ".join(extra))
                 raise DatasetValidationError(
-                    f"Task record {index} is missing fields: {', '.join(missing)}"
+                    f"Invalid task record {index}: {'; '.join(details)}."
                 )
+
             if record["schema_version"] != SCHEMA_VERSION:
                 raise DatasetValidationError(
                     f"Invalid schema version for task {record.get('task_id')!r}: "
                     f"{record['schema_version']!r}"
                 )
+
             task_id = record["task_id"]
             if not isinstance(task_id, str) or not task_id:
                 raise DatasetValidationError(
@@ -360,6 +413,7 @@ class ExperimentDataset:
             if task_id in ids:
                 raise DatasetValidationError(f"Duplicate task ID: {task_id!r}.")
             ids.add(task_id)
+
             split = record["split"]
             if not isinstance(split, str):
                 raise DatasetValidationError(
@@ -370,6 +424,7 @@ class ExperimentDataset:
                 raise DatasetValidationError(
                     f"Invalid split for task {task_id!r}: {split!r}."
                 )
+
             tier = record["tier"]
             if not isinstance(tier, str):
                 raise DatasetValidationError(
@@ -380,96 +435,71 @@ class ExperimentDataset:
                 raise DatasetValidationError(
                     f"Invalid tier for task {task_id!r}: {tier!r}."
                 )
+
             if not isinstance(record["text"], str) or not record["text"]:
                 raise DatasetValidationError(
                     f"Invalid text for task {task_id!r}; text must be non-empty."
                 )
-            if not isinstance(record["tags"], list) or any(
-                not isinstance(tag, str) for tag in record["tags"]
+
+            tags = record["tags"]
+            if (
+                not isinstance(tags, list)
+                or any(not isinstance(tag, str) for tag in tags)
             ):
                 raise DatasetValidationError(
                     f"Invalid tags for task {task_id!r}; tags must be strings."
                 )
+            if len(tags) != len(set(tags)):
+                raise DatasetValidationError(
+                    f"Duplicate tags for task {task_id!r}."
+                )
+
+            for tag in tags:
+                if tag.startswith("base:"):
+                    base_id = tag[len("base:"):]
+                    if not base_id:
+                        raise DatasetValidationError(
+                            f"Empty base-scenario tag for task {task_id!r}."
+                        )
+                    previous_split = base_splits.setdefault(base_id, split)
+                    if previous_split != split:
+                        raise DatasetValidationError(
+                            f"Base scenario {base_id!r} appears in multiple "
+                            f"splits: {previous_split!r} and {split!r}."
+                        )
 
             oracle = record["oracle"]
             if not isinstance(oracle, Mapping):
                 raise DatasetValidationError(
                     f"Invalid oracle for task {task_id!r}; oracle must be an object."
                 )
-            if "rule_reference" not in oracle or "expected_outcome" not in oracle:
+            missing_oracle_fields = sorted(oracle_keys - set(oracle))
+            if missing_oracle_fields:
                 raise DatasetValidationError(
-                    f"Oracle for task {task_id!r} is missing required fields."
+                    f"Invalid oracle for task {task_id!r}; missing fields: "
+                    + ", ".join(missing_oracle_fields)
+                    + "."
                 )
-            if not isinstance(oracle["rule_reference"], str) or not oracle["rule_reference"]:
+            if (
+                not isinstance(oracle["rule_reference"], str)
+                or not oracle["rule_reference"]
+            ):
                 raise DatasetValidationError(
                     f"Malformed oracle rule_reference for task {task_id!r}."
                 )
+
             outcome = oracle["expected_outcome"]
             if not isinstance(outcome, Mapping):
                 raise DatasetValidationError(
                     f"Invalid expected_outcome for task {task_id!r}."
                 )
-            for key in (
-                "verification_status",
-                "expected_tool",
-                "expected_output",
-                "answer_validation",
-            ):
-                if key not in outcome:
-                    raise DatasetValidationError(
-                        f"Task {task_id!r} oracle is missing {key!r}."
-                    )
-            if not isinstance(outcome["answer_validation"], Mapping):
-                raise DatasetValidationError(
-                    f"Malformed answer_validation for task {task_id!r}; "
-                    "expected an object."
-                )
-            if not isinstance(outcome["verification_status"], str):
-                raise DatasetValidationError(
-                    f"Malformed verification_status for task {task_id!r}; "
-                    "expected a string."
-                )
 
-            expected_tool = outcome["expected_tool"]
-            status = outcome["verification_status"]
-            tags = set(record["tags"])
-            if expected_tool is None:
-                if status != "unverified":
-                    raise DatasetValidationError(
-                        f"Unsupported task {task_id!r} must have unverified status."
-                    )
-                if "unsupported" not in tags:
-                    raise DatasetValidationError(
-                        f"Unsupported task {task_id!r} is missing its unsupported tag."
-                    )
-                if outcome["expected_output"] is not None:
-                    raise DatasetValidationError(
-                        f"Unsupported task {task_id!r} must have null expected_output."
-                    )
-            else:
-                if not isinstance(expected_tool, str) or expected_tool not in SUPPORTED_TOOLS:
-                    raise DatasetValidationError(
-                        f"Unsupported oracle tool for task {task_id!r}: "
-                        f"{expected_tool!r}."
-                    )
-                if not isinstance(outcome["expected_tool_input"], Mapping):
-                    raise DatasetValidationError(
-                        f"Malformed expected_tool_input for task {task_id!r}; "
-                        "expected an object."
-                    )
-                if not isinstance(outcome["expected_output"], Mapping):
-                    raise DatasetValidationError(
-                        f"Malformed expected_output for task {task_id!r}; "
-                        "expected an object."
-                    )
-                if status != "verified":
-                    raise DatasetValidationError(
-                        f"Supported task {task_id!r} must have verified status."
-                    )
-                if "unsupported" in tags:
-                    raise DatasetValidationError(
-                        f"Supported task {task_id!r} has an unsupported tag."
-                    )
+            fixture_errors = _fixture_errors(record, outcome)
+            if fixture_errors:
+                raise DatasetValidationError(
+                    f"Invalid oracle fixture for task {task_id!r}: "
+                    + "; ".join(fixture_errors)
+                )
 
     def _validate_manifest_counts(
         self,

@@ -228,6 +228,23 @@ def test_malformed_nested_oracle_structures_rejected(tmp_path, mutation):
         load_experiment_dataset(dataset_dir)
 
 
+@pytest.mark.parametrize("missing_field", ["rule_reference", "expected_outcome"])
+def test_missing_oracle_fields_raise_dataset_validation_error(
+    tmp_path, missing_field
+):
+    dataset_dir = copy_m2(tmp_path)
+    task_path = dataset_dir / "tasks.jsonl"
+    records = read_jsonl(task_path)
+    del records[0]["oracle"][missing_field]
+    task_path.write_text(
+        "".join(json.dumps(record) + "\n" for record in records),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(DatasetValidationError, match="missing fields"):
+        load_experiment_dataset(dataset_dir)
+
+
 def test_held_out_id_mismatch_rejected(tmp_path):
     dataset_dir = copy_m2(tmp_path)
     ids_path = dataset_dir / "held_out_ids.txt"
@@ -379,3 +396,127 @@ def test_payload_digest_cannot_be_overwritten():
         dataset.payload_digest = "tampered"
 
     assert len(dataset.payload_digest) == 64
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("task_file", "other.jsonl"),
+        ("held_out_ids_file", "other.txt"),
+    ],
+)
+def test_manifest_file_declarations_must_match_loaded_files(
+    tmp_path, field, value
+):
+    dataset_dir = copy_m2(tmp_path)
+    manifest_path = dataset_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest[field] = value
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(DatasetValidationError, match="Manifest"):
+        load_experiment_dataset(dataset_dir)
+
+
+def test_manifest_rejects_path_traversal_filename(tmp_path):
+    dataset_dir = copy_m2(tmp_path)
+    manifest_path = dataset_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["task_file"] = "../tasks.jsonl"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(DatasetValidationError, match="safe filename"):
+        load_experiment_dataset(dataset_dir)
+
+
+def test_extra_task_fields_are_rejected(tmp_path):
+    dataset_dir = copy_m2(tmp_path)
+    task_path = dataset_dir / "tasks.jsonl"
+    records = read_jsonl(task_path)
+    records[0]["unexpected"] = "extra"
+    task_path.write_text(
+        "".join(json.dumps(record) + "\n" for record in records),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(DatasetValidationError, match="unexpected fields"):
+        load_experiment_dataset(dataset_dir)
+
+
+def test_duplicate_tags_are_rejected(tmp_path):
+    dataset_dir = copy_m2(tmp_path)
+    task_path = dataset_dir / "tasks.jsonl"
+    records = read_jsonl(task_path)
+    records[0]["tags"].append(records[0]["tags"][0])
+    task_path.write_text(
+        "".join(json.dumps(record) + "\n" for record in records),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(DatasetValidationError, match="Duplicate tags"):
+        load_experiment_dataset(dataset_dir)
+
+
+def test_base_scenario_cannot_cross_dataset_splits(tmp_path):
+    dataset_dir = copy_m2(tmp_path)
+    task_path = dataset_dir / "tasks.jsonl"
+    manifest_path = dataset_dir / "manifest.json"
+    records = read_jsonl(task_path)
+
+    records[1]["split"] = "regression"
+    task_path.write_text(
+        "".join(json.dumps(record) + "\n" for record in records),
+        encoding="utf-8",
+    )
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["split_counts"]["development"] -= 1
+    manifest["split_counts"]["regression"] += 1
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(DatasetValidationError, match="Base scenario"):
+        load_experiment_dataset(dataset_dir)
+
+
+def test_extra_oracle_outcome_fields_are_rejected(tmp_path):
+    dataset_dir = copy_m2(tmp_path)
+    task_path = dataset_dir / "tasks.jsonl"
+    records = read_jsonl(task_path)
+    records[0]["oracle"]["expected_outcome"]["unexpected"] = "extra"
+    task_path.write_text(
+        "".join(json.dumps(record) + "\n" for record in records),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(DatasetValidationError, match="Invalid oracle fixture"):
+        load_experiment_dataset(dataset_dir)
+
+
+def test_missing_supported_tool_input_is_rejected(tmp_path):
+    dataset_dir = copy_m2(tmp_path)
+    task_path = dataset_dir / "tasks.jsonl"
+    records = read_jsonl(task_path)
+    del records[0]["oracle"]["expected_outcome"]["expected_tool_input"]
+    task_path.write_text(
+        "".join(json.dumps(record) + "\n" for record in records),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(DatasetValidationError, match="Invalid oracle fixture"):
+        load_experiment_dataset(dataset_dir)
+
+
+def test_extra_answer_validation_fields_are_rejected(tmp_path):
+    dataset_dir = copy_m2(tmp_path)
+    task_path = dataset_dir / "tasks.jsonl"
+    records = read_jsonl(task_path)
+    records[0]["oracle"]["expected_outcome"]["answer_validation"][
+        "unexpected"
+    ] = "extra"
+    task_path.write_text(
+        "".join(json.dumps(record) + "\n" for record in records),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(DatasetValidationError, match="Invalid oracle fixture"):
+        load_experiment_dataset(dataset_dir)

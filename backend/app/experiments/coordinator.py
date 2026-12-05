@@ -34,6 +34,16 @@ def _contains_error_text(trace: Mapping[str, object]) -> bool:
     )
 
 
+def _contains_execution_error_status(trace: Mapping[str, object]) -> bool:
+    steps = trace.get("steps", ())
+    return any(
+        isinstance(step, Mapping)
+        and isinstance(step.get("status"), str)
+        and step["status"].lower() in {"error", "failed"}
+        for step in steps
+    )
+
+
 def _interrupted_result(
     run_id: str,
     selected_tasks: tuple[Mapping[str, Any], ...],
@@ -254,19 +264,26 @@ def run_experiment(
                         )
                         continue
 
-                    trace_snapshot = None if _contains_error_text(trace) else trace
+                    execution_failed = (
+                        trace_status == "failed"
+                        or _contains_execution_error_status(trace)
+                        or _contains_error_text(trace)
+                    )
+                    trace_snapshot = (
+                        None if _contains_error_text(trace) else trace
+                    )
                     attempt = TaskAttemptSnapshot(
                         task_id=task_id,
                         attempt_number=attempt_number,
                         status=(
                             AttemptStatus.EXECUTION_SUCCEEDED
-                            if trace_status == "completed"
+                            if not execution_failed
                             else AttemptStatus.EXECUTION_FAILED
                         ),
                         error_code=(
                             None
-                            if trace_status == "completed"
-                            else ErrorCode.ADAPTER_EXECUTION_ERROR
+                            if not execution_failed
+                            else ErrorCode.AGENT_EXECUTION_FAILED
                         ),
                         trace=trace_snapshot,
                     )
@@ -294,7 +311,7 @@ def run_experiment(
                     continue
 
                 attempts.append(attempt)
-                if trace_status == "completed":
+                if not execution_failed:
                     task_succeeded = True
                     break
 

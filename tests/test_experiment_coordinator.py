@@ -10,7 +10,10 @@ from backend.app.experiments.result import (
     AttemptStatus,
     ErrorCode,
     EvaluationStatus,
+    ExperimentResultSnapshot,
     RunStatus,
+    TaskAttemptSnapshot,
+    TaskResultSnapshot,
 )
 from backend.app.experiments.selection import select_tasks
 
@@ -155,10 +158,104 @@ def test_failed_v1_trace_is_an_execution_failure_and_can_be_retried(dataset):
     assert result.status is RunStatus.EXECUTION_COMPLETE_PENDING_EVALUATION
     assert tuple(attempt.attempt_number for attempt in attempts) == (1, 2)
     assert attempts[0].status is AttemptStatus.EXECUTION_FAILED
-    assert attempts[0].error_code is ErrorCode.ADAPTER_EXECUTION_ERROR
+    assert attempts[0].error_code is ErrorCode.AGENT_EXECUTION_FAILED
     assert attempts[0].trace["status"] == "failed"
     assert attempts[1].status is AttemptStatus.EXECUTION_SUCCEEDED
     assert result.evaluation_status is EvaluationStatus.NOT_PERFORMED
+
+
+def test_completed_trace_with_error_step_is_failed_and_error_text_is_hidden(dataset):
+    raw_error = "private step exception detail"
+    result = run_experiment(
+        ExperimentConfig(split="development", retry_limit=0),
+        dataset,
+        RecordingAdapter(
+            lambda task, _call: make_trace(task, "completed", error_text=raw_error)
+        ),
+        selection_limit=1,
+    )
+
+    attempt = result.tasks[0].attempts[0]
+    assert result.status is RunStatus.EXECUTION_FAILED
+    assert attempt.status is AttemptStatus.EXECUTION_FAILED
+    assert attempt.error_code is ErrorCode.AGENT_EXECUTION_FAILED
+    assert attempt.trace is None
+    assert raw_error not in repr(result)
+
+
+def test_completed_trace_error_status_without_error_text_is_execution_failure(
+    dataset,
+):
+    def trace_with_error_status(task, _call):
+        trace = make_trace(task, "completed")
+        trace["steps"][0]["status"] = "error"
+        trace["steps"][0]["error"] = None
+        return trace
+
+    result = run_experiment(
+        ExperimentConfig(split="development", retry_limit=0),
+        dataset,
+        RecordingAdapter(trace_with_error_status),
+        selection_limit=1,
+    )
+
+    attempt = result.tasks[0].attempts[0]
+    assert attempt.trace["steps"][0]["error"] is None
+    assert attempt.status is AttemptStatus.EXECUTION_FAILED
+    assert attempt.error_code is ErrorCode.AGENT_EXECUTION_FAILED
+
+
+def test_completed_trace_with_error_step_can_be_retried(dataset):
+    raw_error = "private retry exception detail"
+    adapter = RecordingAdapter(
+        lambda task, call: make_trace(
+            task,
+            "completed",
+            error_text=raw_error if call == 1 else None,
+        )
+    )
+
+    result = run_experiment(
+        ExperimentConfig(split="development", retry_limit=1),
+        dataset,
+        adapter,
+        selection_limit=1,
+    )
+
+    attempts = result.tasks[0].attempts
+    assert result.status is RunStatus.EXECUTION_COMPLETE_PENDING_EVALUATION
+    assert len(adapter.calls) == 2
+    assert attempts[0].status is AttemptStatus.EXECUTION_FAILED
+    assert attempts[0].error_code is ErrorCode.AGENT_EXECUTION_FAILED
+    assert attempts[0].trace is None
+    assert attempts[1].status is AttemptStatus.EXECUTION_SUCCEEDED
+    assert attempts[1].trace["status"] == "completed"
+    assert raw_error not in repr(result)
+
+
+def test_completed_trace_with_error_text_is_failed_even_when_step_status_is_ok(
+    dataset,
+):
+    raw_error = "private execution detail"
+
+    def trace_with_error_text(task, _call):
+        trace = make_trace(task, "completed", error_text=raw_error)
+        trace["steps"][0]["status"] = "ok"
+        return trace
+
+    result = run_experiment(
+        ExperimentConfig(split="development", retry_limit=0),
+        dataset,
+        RecordingAdapter(trace_with_error_text),
+        selection_limit=1,
+    )
+
+    attempt = result.tasks[0].attempts[0]
+    assert result.status is RunStatus.EXECUTION_FAILED
+    assert attempt.status is AttemptStatus.EXECUTION_FAILED
+    assert attempt.error_code is ErrorCode.AGENT_EXECUTION_FAILED
+    assert attempt.trace is None
+    assert raw_error not in repr(result)
 
 
 @pytest.mark.parametrize(
@@ -230,14 +327,14 @@ def test_mismatched_trace_identity_is_retried(dataset):
     [
         (
             "completed",
-            AttemptStatus.EXECUTION_SUCCEEDED,
-            None,
-            RunStatus.EXECUTION_COMPLETE_PENDING_EVALUATION,
+            AttemptStatus.EXECUTION_FAILED,
+            ErrorCode.AGENT_EXECUTION_FAILED,
+            RunStatus.EXECUTION_FAILED,
         ),
         (
             "failed",
             AttemptStatus.EXECUTION_FAILED,
-            ErrorCode.ADAPTER_EXECUTION_ERROR,
+            ErrorCode.AGENT_EXECUTION_FAILED,
             RunStatus.EXECUTION_FAILED,
         ),
     ],
@@ -448,3 +545,97 @@ def test_adapter_receives_text_only_and_no_evaluator_is_called(
     assert result.status is RunStatus.EXECUTION_COMPLETE_PENDING_EVALUATION
     assert result.evaluation_status is EvaluationStatus.NOT_PERFORMED
     assert not hasattr(result, "score")
+
+@pytest.mark.parametrize(
+    ("status", "error_code"),
+    [
+        (AttemptStatus.EXECUTION_SUCCEEDED, ErrorCode.AGENT_EXECUTION_FAILED),
+        (AttemptStatus.TRACE_INVALID, None),
+        (AttemptStatus.PENDING, ErrorCode.ADAPTER_EXECUTION_ERROR),
+        (AttemptStatus.RUNNING, ErrorCode.UNEXPECTED_EXECUTION_ERROR),
+    ],
+)
+def test_attempt_snapshot_rejects_inconsistent_status_and_error(
+    status, error_code
+):
+    with pytest.raises(ValueError):
+        TaskAttemptSnapshot(
+            task_id="task-1",
+            attempt_number=1,
+            status=status,
+            error_code=error_code,
+        )
+
+
+def test_attempt_snapshot_accepts_agent_execution_failure():
+    attempt = TaskAttemptSnapshot(
+        task_id="task-1",
+        attempt_number=1,
+        status=AttemptStatus.EXECUTION_FAILED,
+        error_code=ErrorCode.AGENT_EXECUTION_FAILED,
+    )
+    assert attempt.error_code is ErrorCode.AGENT_EXECUTION_FAILED
+
+
+def test_task_result_rejects_attempt_from_another_task():
+    attempt = TaskAttemptSnapshot(
+        task_id="different-task",
+        attempt_number=1,
+        status=AttemptStatus.EXECUTION_SUCCEEDED,
+    )
+    with pytest.raises(ValueError):
+        TaskResultSnapshot(task_id="task-1", attempts=(attempt,))
+
+
+def test_run_snapshot_rejects_duplicate_task_ids():
+    with pytest.raises(ValueError, match="duplicate task IDs"):
+        ExperimentResultSnapshot(
+            run_id="run-duplicate-tasks",
+            status=RunStatus.EXECUTION_COMPLETE_PENDING_EVALUATION,
+            tasks=(TaskResultSnapshot("task-1"), TaskResultSnapshot("task-1")),
+        )
+
+
+@pytest.mark.parametrize(
+    ("status", "error_code"),
+    [
+        (RunStatus.INTERRUPTED, None),
+        (RunStatus.EXECUTION_FAILED, None),
+        (
+            RunStatus.EXECUTION_COMPLETE_PENDING_EVALUATION,
+            ErrorCode.RETRY_LIMIT_EXHAUSTED,
+        ),
+        (RunStatus.CREATED, ErrorCode.UNEXPECTED_EXECUTION_ERROR),
+        (RunStatus.RUNNING, ErrorCode.EXECUTION_INTERRUPTED),
+    ],
+)
+def test_run_snapshot_rejects_inconsistent_status_and_error(
+    status, error_code
+):
+    with pytest.raises(ValueError):
+        ExperimentResultSnapshot(
+            run_id="run-test",
+            status=status,
+            error_code=error_code,
+        )
+
+
+def test_run_snapshot_accepts_valid_terminal_statuses():
+    interrupted = ExperimentResultSnapshot(
+        run_id="run-interrupted",
+        status=RunStatus.INTERRUPTED,
+        error_code=ErrorCode.EXECUTION_INTERRUPTED,
+    )
+    failed = ExperimentResultSnapshot(
+        run_id="run-failed",
+        status=RunStatus.EXECUTION_FAILED,
+        error_code=ErrorCode.RETRY_LIMIT_EXHAUSTED,
+    )
+    completed = ExperimentResultSnapshot(
+        run_id="run-completed",
+        status=RunStatus.EXECUTION_COMPLETE_PENDING_EVALUATION,
+    )
+
+    assert interrupted.status is RunStatus.INTERRUPTED
+    assert failed.status is RunStatus.EXECUTION_FAILED
+    assert completed.error_code is None

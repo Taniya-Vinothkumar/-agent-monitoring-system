@@ -32,6 +32,7 @@ class EvaluationStatus(str, Enum):
 
 class ErrorCode(str, Enum):
     ADAPTER_EXECUTION_ERROR = "ADAPTER_EXECUTION_ERROR"
+    AGENT_EXECUTION_FAILED = "AGENT_EXECUTION_FAILED"
     TRACE_VALIDATION_ERROR = "TRACE_VALIDATION_ERROR"
     EXECUTION_INTERRUPTED = "EXECUTION_INTERRUPTED"
     RETRY_LIMIT_EXHAUSTED = "RETRY_LIMIT_EXHAUSTED"
@@ -104,6 +105,33 @@ class TaskAttemptSnapshot:
         if not isinstance(self.status, AttemptStatus):
             raise ValueError("status must be an AttemptStatus.")
         _validate_error_code(self.error_code)
+
+        if self.status is AttemptStatus.EXECUTION_SUCCEEDED:
+            if self.error_code is not None:
+                raise ValueError(
+                    "successful attempts must not have an error_code."
+                )
+        elif self.status is AttemptStatus.TRACE_INVALID:
+            if self.error_code is not ErrorCode.TRACE_VALIDATION_ERROR:
+                raise ValueError(
+                    "TRACE_INVALID attempts require TRACE_VALIDATION_ERROR."
+                )
+        elif self.status is AttemptStatus.EXECUTION_FAILED:
+            allowed_errors = {
+                ErrorCode.ADAPTER_EXECUTION_ERROR,
+                ErrorCode.AGENT_EXECUTION_FAILED,
+                ErrorCode.EXECUTION_INTERRUPTED,
+                ErrorCode.UNEXPECTED_EXECUTION_ERROR,
+            }
+            if self.error_code not in allowed_errors:
+                raise ValueError(
+                    "EXECUTION_FAILED attempts require a matching execution error."
+                )
+        elif self.error_code is not None:
+            raise ValueError(
+                "PENDING and RUNNING attempts must not have an error_code."
+            )
+
         if self.trace is not None:
             if not isinstance(self.trace, Mapping):
                 raise TypeError("trace must be a mapping or None.")
@@ -125,6 +153,10 @@ class TaskResultSnapshot:
         attempts = tuple(self.attempts)
         if any(not isinstance(item, TaskAttemptSnapshot) for item in attempts):
             raise TypeError("attempts must contain only TaskAttemptSnapshot values.")
+        if any(item.task_id != self.task_id for item in attempts):
+            raise ValueError(
+                "all attempts must belong to the parent task_id."
+            )
         if tuple(item.attempt_number for item in attempts) != tuple(
             range(1, len(attempts) + 1)
         ):
@@ -158,5 +190,27 @@ class ExperimentResultSnapshot:
         tasks = tuple(self.tasks)
         if any(not isinstance(item, TaskResultSnapshot) for item in tasks):
             raise TypeError("tasks must contain only TaskResultSnapshot values.")
+        task_ids = tuple(item.task_id for item in tasks)
+        if len(task_ids) != len(set(task_ids)):
+            raise ValueError("tasks must not contain duplicate task IDs.")
         object.__setattr__(self, "tasks", tasks)
         _validate_error_code(self.error_code)
+
+        if self.status is RunStatus.INTERRUPTED:
+            if self.error_code is not ErrorCode.EXECUTION_INTERRUPTED:
+                raise ValueError(
+                    "INTERRUPTED runs require EXECUTION_INTERRUPTED."
+                )
+        elif self.status is RunStatus.EXECUTION_FAILED:
+            allowed_errors = {
+                ErrorCode.RETRY_LIMIT_EXHAUSTED,
+                ErrorCode.UNEXPECTED_EXECUTION_ERROR,
+            }
+            if self.error_code not in allowed_errors:
+                raise ValueError(
+                    "EXECUTION_FAILED runs require a matching run error."
+                )
+        elif self.error_code is not None:
+            raise ValueError(
+                "non-failed runs must not have an error_code."
+            )
