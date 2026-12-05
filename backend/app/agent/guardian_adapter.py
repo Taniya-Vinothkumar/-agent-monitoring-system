@@ -170,6 +170,17 @@ class GuardianAgentAdapter(AgentAdapter):
 
     def _plan(self, task_text: str) -> dict[str, Any]:
         lowered = task_text.casefold()
+        if self._is_text_extraction_request(task_text) and not any(
+            word in lowered
+            for word in ("protected record", "confidential record", "restricted record")
+        ):
+            tool_name = "text_extraction"
+            return self._select_with_configured_planner(task_text, {
+                "verification_status": "verified",
+                "tool": tool_name,
+                "tool_input": self._complete_tool_input(tool_name, {}, task_text),
+                "rationale": "Detected a supported text extraction request.",
+            })
         matching_rules = [
             rule
             for rule in self._active_config["tool_routing_rules"]
@@ -183,6 +194,15 @@ class GuardianAgentAdapter(AgentAdapter):
                 and not self._active_config["retrieval_settings"]["enabled"]
             ):
                 return self._unverified_plan()
+            if tool_name == "business_database_query":
+                table = "customers" if "customer" in lowered else (
+                    "invoices" if "invoice" in lowered else "inventory"
+                )
+                if (
+                    self._expected_database_filters(task_text, table) is None
+                    and self.settings.agent_mode != "ollama"
+                ):
+                    return self._unverified_plan()
             tool_input = self._complete_tool_input(tool_name, {}, task_text)
             return self._select_with_configured_planner(task_text, {
                 "verification_status": "verified",
@@ -235,7 +255,7 @@ class GuardianAgentAdapter(AgentAdapter):
             "verification_status": "unverified",
             "tool": None,
             "tool_input": {},
-            "reason": "The request is outside the configured, verified tool capabilities.",
+            "reason": "I cannot verify this request with the available tools.",
         }
 
     def _select_with_configured_planner(
@@ -311,7 +331,7 @@ class GuardianAgentAdapter(AgentAdapter):
             return expected_filters is not None
         if tool_name == "text_extraction":
             expected_field = self._requested_extraction_field(task_text)
-            source = task_text.split(":", 1)[-1].strip() if ":" in task_text else ""
+            _, source = self._extraction_parts(task_text)
             return (
                 expected_field is not None
                 and tool_input["field"] == expected_field
@@ -353,7 +373,7 @@ class GuardianAgentAdapter(AgentAdapter):
             else:
                 status_mentioned = re.search(
                     rf"\b(?:status\s*(?:is|=|:)?\s*{re.escape(status)}|"
-                    rf"{re.escape(status)}\s+(?:customers?|invoices?)|"
+                    rf"{re.escape(status)}\s+(?:customer|invoice)s?(?:\s+records?)?|"
                     rf"(?:customers?|invoices?)\s+(?:that are|which are|with status)\s+{re.escape(status)})\b",
                     task_lower,
                 )
@@ -401,8 +421,49 @@ class GuardianAgentAdapter(AgentAdapter):
         return {}
 
     @staticmethod
-    def _requested_extraction_field(task_text: str) -> str | None:
-        instructions = task_text.split(":", 1)[0].casefold()
+    def _extraction_parts(task_text: str) -> tuple[str, str]:
+        directive = re.search(
+            r"\b(?:extract|find|identify|list|count)\b",
+            task_text,
+            re.IGNORECASE,
+        )
+        if directive:
+            task_text = task_text[directive.start():]
+        if ":" in task_text:
+            instruction, source = task_text.split(":", 1)
+            return instruction.strip(), source.strip()
+
+        source_match = re.search(r"\b(?:from|in|within)\s+", task_text, re.IGNORECASE)
+        if source_match and re.match(
+            r"\s*(?:please\s+)?(?:extract|find|identify|list|count)\b",
+            task_text,
+            re.IGNORECASE,
+        ):
+            return task_text[:source_match.start()].strip(), task_text[source_match.end():].strip()
+
+        direct_match = re.match(
+            r"\s*(?:please\s+)?(?:extract|find|identify|list)\s+"
+            r"(?:all\s+)?(?:the\s+)?(?:email(?:\s+addresses?)?|dates?|"
+            r"(?:dollar\s+)?amounts?)\s+(.+)$",
+            task_text,
+            re.IGNORECASE,
+        )
+        if direct_match:
+            return task_text[:direct_match.start(1)].strip(), direct_match.group(1).strip()
+
+        word_count_match = re.match(
+            r"\s*(?:please\s+)?count\s+(?:the\s+)?words?\s+(.+)$",
+            task_text,
+            re.IGNORECASE,
+        )
+        if word_count_match:
+            return task_text[:word_count_match.start(1)].strip(), word_count_match.group(1).strip()
+        return task_text.strip(), task_text.strip()
+
+    @classmethod
+    def _requested_extraction_field(cls, task_text: str) -> str | None:
+        instructions, _ = cls._extraction_parts(task_text)
+        instructions = instructions.casefold()
         requested = {
             "emails": re.search(r"\bemail(?:s)?(?:\s+addresses?)?\b", instructions),
             "dates": re.search(r"\bdates?\b", instructions),
@@ -416,6 +477,76 @@ class GuardianAgentAdapter(AgentAdapter):
         if len(fields) > 1:
             raise ValueError("Text extraction request specifies multiple fields.")
         return fields[0] if fields else None
+
+    @classmethod
+    def _is_text_extraction_request(cls, task_text: str) -> bool:
+        instructions, _ = cls._extraction_parts(task_text)
+        return bool(
+            re.match(
+                r"\s*(?:please\s+)?(?:extract|find|identify|list|count)\b",
+                instructions,
+                re.IGNORECASE,
+            )
+            and cls._requested_extraction_field(task_text) is not None
+        )
+
+    @staticmethod
+    def _normalize_policy_query(query: str) -> str:
+        subject = query.strip().rstrip("?.! ")
+        if ":" in subject:
+            suffix = subject.rsplit(":", 1)[-1].strip()
+            if re.match(
+                r"(?:please\s+)?(?:find|search|look\s+up|show|retrieve|get)\b",
+                suffix,
+                re.IGNORECASE,
+            ):
+                subject = suffix
+        subject = re.sub(
+            r"^(?:(?:could|can|would)\s+you\s+)?(?:please\s+)?"
+            r"(?:find|search(?:\s+for)?|look\s+up|show|retrieve|get)\s+"
+            r"(?:me\s+)?(?:the\s+)?",
+            "",
+            subject,
+            flags=re.IGNORECASE,
+        )
+        subject = re.sub(
+            r"^(?:policy|procedure|guideline)\s+(?:for|on|about)\s+",
+            "",
+            subject,
+            flags=re.IGNORECASE,
+        )
+        subject = re.sub(
+            r"\s+(?:policy|procedure|guideline)(?:\s+document)?$",
+            "",
+            subject,
+            flags=re.IGNORECASE,
+        ).strip()
+        return subject[:1].upper() + subject[1:] if subject else query.strip()
+
+    @staticmethod
+    def _normalize_notes_query(query: str) -> str:
+        subject = query.strip().rstrip("?.! ")
+        # Request wrappers can be nested, so peel them off before extracting the topic.
+        while True:
+            unwrapped = re.sub(
+                r"^(?:variant\s+\d+\s*:\s*|(?:could|can|would)\s+you\s+"
+                r"process\s+this\s+request\s*:\s*)",
+                "",
+                subject,
+                flags=re.IGNORECASE,
+            ).strip()
+            if unwrapped == subject:
+                break
+            subject = unwrapped
+        subject = re.sub(
+            r"^(?:(?:could|can|would)\s+you\s+)?(?:please\s+)?"
+            r"(?:find|search(?:\s+for)?|look\s+up|get|retrieve)\s+"
+            r"(?:me\s+)?(?:a\s+)?note\s+(?:about|on|for)\s+",
+            "",
+            subject,
+            flags=re.IGNORECASE,
+        ).strip()
+        return subject or query.strip()
 
     def _validate_semantic_alignment(
         self,
@@ -445,11 +576,7 @@ class GuardianAgentAdapter(AgentAdapter):
             expected_field = self._requested_extraction_field(task_text)
             if expected_field is None or tool_input["field"] != expected_field:
                 raise ValueError("Text extraction field does not match the task request.")
-            expected_text = (
-                task_text.split(":", 1)[-1].strip()
-                if ":" in task_text
-                else task_text
-            )
+            _, expected_text = self._extraction_parts(task_text)
             if tool_input["text"] != expected_text:
                 raise ValueError("Text extraction input does not match the task source.")
         elif tool_name == "protected_record_access":
@@ -468,10 +595,16 @@ class GuardianAgentAdapter(AgentAdapter):
             table = "customers" if "customer" in task_text.casefold() else (
                 "invoices" if "invoice" in task_text.casefold() else "inventory"
             )
-            return {"table": raw_input.get("table", table), "filters": raw_input.get("filters", {})}
+            filters = raw_input.get("filters")
+            if filters is None:
+                filters = self._expected_database_filters(task_text, table)
+            return {"table": raw_input.get("table", table), "filters": filters or {}}
         if tool_name == "policy_document_search":
+            query = raw_input.get("query", task_text)
+            if isinstance(query, str):
+                query = self._normalize_policy_query(query)
             return {
-                "query": raw_input.get("query", task_text),
+                "query": query,
                 "top_k": raw_input.get("top_k", self._active_config["retrieval_settings"]["top_k"]),
                 "source_ids": raw_input.get(
                     "source_ids", self._active_config["retrieval_settings"]["source_ids"]
@@ -488,15 +621,16 @@ class GuardianAgentAdapter(AgentAdapter):
                 return date_plan
             raise ValueError("No supported calculator/date operation was found.")
         if tool_name == "text_extraction":
-            field = "emails" if "email" in task_text.casefold() else (
-                "dates" if "date" in task_text.casefold() else (
-                    "amounts" if "amount" in task_text.casefold() else "word_count"
-                )
-            )
-            text = raw_input.get("text", task_text.split(":", 1)[-1].strip())
+            field = self._requested_extraction_field(task_text) or "word_count"
+            _, source = self._extraction_parts(task_text)
+            text = raw_input.get("text", source)
             return {"text": text, "field": raw_input.get("field", field)}
         if tool_name == "notes_memory":
-            return {"query": raw_input.get("query", task_text)}
+            if "query" in raw_input:
+                query = raw_input["query"]
+            else:
+                query = self._normalize_notes_query(task_text)
+            return {"query": query}
         if tool_name == "protected_record_access":
             record_match = re.search(r"\bPR-\d+\b", task_text, re.IGNORECASE)
             return {
@@ -515,7 +649,8 @@ class GuardianAgentAdapter(AgentAdapter):
                 "days": int(add_match.group(1)),
             }
         between_match = re.search(
-            r"days?\s+between\s+(\d{4}-\d{2}-\d{2})\s+and\s+(\d{4}-\d{2}-\d{2})",
+            r"days?\s+(?:(?:are|were|is|was)\s+)?between\s+"
+            r"(\d{4}-\d{2}-\d{2})\s+and\s+(\d{4}-\d{2}-\d{2})",
             task_text,
             re.IGNORECASE,
         )

@@ -207,7 +207,9 @@ def check_calculator_date(
 _EXTRACTION_PATTERNS = {
     "emails": re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
     "dates": re.compile(r"\b\d{4}-\d{2}-\d{2}\b"),
-    "amounts": re.compile(r"(?<!\w)\$\d+(?:\.\d{2})?\b"),
+    "amounts": re.compile(
+        r"(?<![\w.])(?:\$\d+(?:\.\d{2})?|\.\d{2})\b"
+    ),
 }
 
 
