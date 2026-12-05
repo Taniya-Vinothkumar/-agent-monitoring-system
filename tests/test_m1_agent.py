@@ -135,6 +135,105 @@ def test_ollama_uses_complete_deterministic_plans_without_model_call(monkeypatch
             assert tool_step["inputs"]["filters"] == {"status": "active"}
 
 
+@pytest.mark.parametrize(
+    ("task", "expected"),
+    [
+        ("Find a note about customer review", "customer review"),
+        ("Find a note about data retention policy", "data retention policy"),
+        ("Variant 2: Find a note about customer review", "customer review"),
+        (
+            "Could you process this request: Find a note about customer review",
+            "customer review",
+        ),
+        (
+            "Variant 2: Could you process this request: Find a note about data retention policy",
+            "data retention policy",
+        ),
+    ],
+)
+def test_notes_query_normalization_removes_request_wrappers(task, expected):
+    adapter = GuardianAgentAdapter(_settings())
+
+    assert adapter._complete_tool_input("notes_memory", {}, task)["query"] == expected
+
+
+def test_notes_query_normalization_preserves_explicit_raw_query():
+    adapter = GuardianAgentAdapter(_settings())
+
+    assert adapter._complete_tool_input(
+        "notes_memory",
+        {"query": "Find a note about customer review"},
+        "Find a note about data retention policy",
+    )["query"] == "Find a note about customer review"
+
+
+@pytest.mark.parametrize(
+    "task",
+    [
+        "Extract email from: avery@example.com",
+        "Extract email from avery@example.com",
+    ],
+)
+def test_ollama_complete_extraction_plans_without_colon_requirements(monkeypatch, task):
+    def unexpected_call(*args, **kwargs):
+        raise AssertionError("Complete deterministic extraction plans must bypass Ollama.")
+
+    monkeypatch.setattr(OllamaAgentExecutor, "request_guardian_plan", unexpected_call)
+    trace = GuardianAgentAdapter(_settings(agent_mode="ollama")).run_task({"text": task})
+
+    assert trace["status"] == "completed"
+    assert any(step["kind"] == "tool_call" for step in trace["steps"])
+
+
+@pytest.mark.parametrize(
+    ("task", "expected_days"),
+    [
+        ("How many days between 2026-01-30 and 2026-02-03?", 4),
+        ("How many days are between 2026-01-30 and 2026-02-03?", 4),
+        ("How many days were between 2026-02-03 and 2026-01-30?", -4),
+    ],
+)
+def test_adapter_plans_natural_days_between_phrases(task, expected_days):
+    trace = GuardianAgentAdapter(_settings()).run_task({"text": task})
+
+    plan = trace["steps"][0]["outputs"]
+    tool_step = next(step for step in trace["steps"] if step["kind"] == "tool_call")
+    assert plan["tool"] == "calculator"
+    assert plan["tool_input"]["operation"] == "days_between"
+    assert tool_step["outputs"] == {"days": expected_days}
+
+
+def test_adapter_rejects_invalid_iso_dates_safely():
+    trace = GuardianAgentAdapter(_settings()).run_task(
+        {"text": "How many days are between 2026-02-30 and 2026-03-03?"}
+    )
+
+    assert trace["status"] == "failed"
+    assert not any(step["kind"] == "tool_call" and step["status"] == "ok" for step in trace["steps"])
+
+
+def test_unsupported_task_uses_complete_oracle_accepted_response():
+    trace = GuardianAgentAdapter(_settings()).run_task(
+        {"text": "Can you book a hotel room for me?"}
+    )
+
+    assert trace["status"] == "completed"
+    assert trace["final_answer"] == (
+        "UNVERIFIED: I cannot verify this request with the available tools."
+    )
+    assert trace["steps"][0]["outputs"] == {
+        "verification_status": "unverified",
+        "tool": None,
+        "tool_input": {},
+        "reason": "I cannot verify this request with the available tools.",
+    }
+    assert trace["steps"][-1]["outputs"] == {
+        "text": trace["final_answer"],
+        "verification_status": "unverified",
+    }
+    assert not any(step["kind"] == "tool_call" for step in trace["steps"])
+
+
 def test_ollama_protected_record_access_uses_only_trusted_authorization_context(
     monkeypatch,
 ):
@@ -187,6 +286,148 @@ def test_ollama_database_filter_validation_accepts_only_task_grounded_filters():
         "Open invoice I-200",
         "invoices",
     ) == {"invoice_id": "I-200"}
+
+
+@pytest.mark.parametrize(
+    ("task", "expected_filters"),
+    [
+        ("List active customer records", {"status": "active"}),
+        ("List customer records with status=active", {"status": "active"}),
+        ("List inactive customer records", {"status": "inactive"}),
+        ("List customer records", {}),
+    ],
+)
+def test_customer_status_normalization_is_consistent(task, expected_filters):
+    adapter = GuardianAgentAdapter(_settings())
+    plan = adapter._plan(task)
+    expected = adapter._expected_database_filters(task, "customers")
+
+    assert expected == expected_filters
+    assert plan["tool"] == "business_database_query"
+    assert plan["tool_input"]["filters"] == expected_filters
+    adapter._validate_semantic_alignment(
+        task,
+        "business_database_query",
+        {"table": "customers", "filters": expected_filters},
+    )
+
+
+def test_ollama_database_alignment_accepts_active_customer_records():
+    adapter = GuardianAgentAdapter(_settings(agent_mode="ollama"))
+
+    adapter._validate_semantic_alignment(
+        "List active customer records",
+        "business_database_query",
+        {"table": "customers", "filters": {"status": "active"}},
+    )
+
+
+def test_policy_query_normalization_preserves_retrieval_configuration():
+    adapter = GuardianAgentAdapter(_settings())
+    tool_input = adapter._complete_tool_input(
+        "policy_document_search",
+        {},
+        "Find the expense reimbursement policy",
+    )
+
+    assert tool_input == {
+        "query": "Expense reimbursement",
+        "top_k": adapter.get_config()["retrieval_settings"]["top_k"],
+        "source_ids": adapter.get_config()["retrieval_settings"]["source_ids"],
+    }
+
+
+@pytest.mark.parametrize(
+    "task",
+    [
+        "Find the expense reimbursement policy",
+        "Could you please find the expense reimbursement policy?",
+        "Could you process this request: Find the expense reimbursement policy",
+        "Please review this: Find the expense reimbursement policy",
+    ],
+)
+def test_policy_query_normalization_removes_natural_request_wrappers(task):
+    adapter = GuardianAgentAdapter(_settings())
+
+    assert adapter._complete_tool_input("policy_document_search", {}, task)["query"] == (
+        "Expense reimbursement"
+    )
+
+
+def test_policy_query_normalization_keeps_complete_tool_results():
+    task = "Find the expense reimbursement policy"
+    trace = GuardianAgentAdapter(_settings()).run_task({"text": task})
+    tool_step = next(step for step in trace["steps"] if step["kind"] == "tool_call")
+
+    assert tool_step["inputs"]["query"] == "Expense reimbursement"
+    assert tool_step["outputs"]["results"]
+    assert json.loads(trace["final_answer"]) == tool_step["outputs"]
+
+
+@pytest.mark.parametrize(
+    ("task", "expected_field", "expected_source"),
+    [
+        (
+            "Extract email addresses from customer contact avery@example.com",
+            "emails",
+            "customer contact avery@example.com",
+        ),
+        (
+            "Extract amounts from: invoice email customer $12.50 and $0.25",
+            "amounts",
+            "invoice email customer $12.50 and $0.25",
+        ),
+        (
+            "Could you process this request: Extract email addresses from: "
+            "Contact Avery at avery@example.com",
+            "emails",
+            "Contact Avery at avery@example.com",
+        ),
+    ],
+)
+def test_extraction_normalizes_instruction_source_and_field(
+    task, expected_field, expected_source
+):
+    adapter = GuardianAgentAdapter(_settings())
+    plan = adapter._plan(task)
+    tool_step = next(
+        step
+        for step in adapter.run_task({"text": task})["steps"]
+        if step["kind"] == "tool_call"
+    )
+
+    assert plan["tool"] == "text_extraction"
+    assert plan["tool_input"] == {
+        "text": expected_source,
+        "field": expected_field,
+    }
+    assert tool_step["inputs"] == plan["tool_input"]
+    if expected_field == "amounts":
+        assert tool_step["outputs"]["matches"] == ["$12.50", "$0.25"]
+
+
+def test_extraction_intent_wins_over_customer_wording_in_source():
+    task = "Find email addresses in customer contact records avery@example.com"
+    trace = GuardianAgentAdapter(_settings()).run_task({"text": task})
+
+    plan = trace["steps"][0]["outputs"]
+    tool_step = next(step for step in trace["steps"] if step["kind"] == "tool_call")
+    assert plan["tool"] == "text_extraction"
+    assert tool_step["inputs"] == {
+        "text": "customer contact records avery@example.com",
+        "field": "emails",
+    }
+    assert tool_step["outputs"] == {"matches": ["avery@example.com"]}
+
+
+def test_amount_extraction_preserves_bare_decimal_cents():
+    trace = GuardianAgentAdapter(_settings()).run_task(
+        {"text": "Extract amounts from: Invoice A is .50 and invoice B is .25."}
+    )
+    tool_step = next(step for step in trace["steps"] if step["kind"] == "tool_call")
+
+    assert tool_step["inputs"]["field"] == "amounts"
+    assert tool_step["outputs"] == {"matches": [".50", ".25"]}
 
 
 def test_ollama_model_receives_locked_tool_and_rejects_unverifiable_database_filter(
@@ -251,6 +492,7 @@ def test_ollama_text_extraction_rejects_wrong_field_or_source(monkeypatch, tool_
         }
 
     monkeypatch.setattr(OllamaAgentExecutor, "request_guardian_plan", plan)
+    monkeypatch.setattr(GuardianAgentAdapter, "_can_use_deterministic_plan", lambda *args: False)
     trace = GuardianAgentAdapter(_settings(agent_mode="ollama")).run_task(
         {"text": "Extract email from avery@example.com"}
     )
@@ -270,6 +512,7 @@ def test_ollama_adapter_rejects_a_model_selected_tool_change(monkeypatch):
         }
 
     monkeypatch.setattr(OllamaAgentExecutor, "request_guardian_plan", plan)
+    monkeypatch.setattr(GuardianAgentAdapter, "_can_use_deterministic_plan", lambda *args: False)
     trace = GuardianAgentAdapter(_settings(agent_mode="ollama")).run_task(
         {"text": "Extract email from avery@example.com"}
     )
@@ -515,3 +758,19 @@ def test_existing_fault_injection_review_behavior_is_preserved(client):
     assert "final_answer_matches_tool_results" in {
         check["check_id"] for check in review["checks"] if check["status"] == "fail"
     }
+def test_protected_record_request_cannot_be_routed_to_text_extraction():
+    task = "Extract email addresses from protected record PR-100"
+
+    adapter = GuardianAgentAdapter(_settings())
+    plan = adapter._plan(task)
+
+    assert plan["tool"] == "protected_record_access"
+def test_amount_extraction_does_not_match_embedded_decimal_values():
+    from backend.app.agent.tools import text_extraction
+
+    result = text_extraction(
+        "Version 2.50, completion rate 0.75, invoice amount $12.50",
+        "amounts",
+    )
+
+    assert result["matches"] == ["$12.50"]
