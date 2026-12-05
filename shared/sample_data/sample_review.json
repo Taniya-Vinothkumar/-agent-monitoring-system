@@ -1,12 +1,12 @@
 {
-  "review_id": "rev_6dbfcbac5f79",
-  "execution_id": "exec_b735359e8634",
+  "review_id": "rev_4158cf1e87aa",
+  "execution_id": "exec_eb1cf8623888",
   "reviewer": {
     "name": "rule-based-reviewer",
     "version": "0.1.0",
     "mode": "rule_based"
   },
-  "created_at": "2026-11-23T10:34:23.779737+00:00",
+  "created_at": "2026-12-04T06:10:07.252076+00:00",
   "checks": [
     {
       "check_id": "final_answer_present",
@@ -58,7 +58,7 @@
       "severity": "warning",
       "status": "pass",
       "evidence_step_ids": [],
-      "detail": "Run took 0.377 ms (budget 5000 ms)."
+      "detail": "Run took 0.526 ms (budget 5000 ms)."
     }
   ],
   "score": 1.0,
@@ -94,7 +94,7 @@
         "audit_id": "ids_consistent",
         "status": "pass",
         "description": "Review, trace and evidence refer to the same execution.",
-        "detail": "Ids seen: ['exec_b735359e8634']."
+        "detail": "Ids seen: ['exec_eb1cf8623888']."
       },
       {
         "audit_id": "required_checks_present",

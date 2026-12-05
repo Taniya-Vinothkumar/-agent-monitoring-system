@@ -1,0 +1,38 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "baseline_config": {
+      "additionalProperties": true,
+      "title": "Baseline Config",
+      "type": "object"
+    },
+    "candidate_config": {
+      "additionalProperties": true,
+      "title": "Candidate Config",
+      "type": "object"
+    },
+    "task_ids": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Task Ids"
+    }
+  },
+  "required": [
+    "baseline_config",
+    "candidate_config"
+  ],
+  "title": "M6ComparisonRequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guardianloop.local/schemas/m6_comparison_request.json"
+}

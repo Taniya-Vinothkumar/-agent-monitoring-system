@@ -12,6 +12,56 @@ Timestamps are ISO 8601 UTC.
 | GET | `/executions/{id}` | 200 | `ExecutionTrace` (`execution.json`) |
 | GET | `/executions/{id}/evidence` | 200 | `EvidenceSummary` (`evidence.json`) |
 | GET | `/executions/{id}/review` | 200 | `ReviewerResult` (`reviewer.json`) |
+| POST | `/improvements/generate` | 200 | Untrusted M5 patch contract (`patch_contract.json`) |
+| POST | `/improvements/{patch_id}/apply` | 200 | Candidate configuration and validation evidence; never activated |
+| POST | `/validation/structural` | 200 | M6 structural safety report |
+| POST | `/validation/dataset-integrity` | 200 | Read-only held-out dataset integrity report |
+| POST | `/validation/comparisons` | 200 | Development comparison report plus explicit evaluation scope |
+| POST | `/validation/audits` | 200 | Fail-closed M6 evidence audit |
+
+## M5 candidate endpoints
+
+`POST /improvements/generate` accepts a cluster, persisted feedback references,
+target configuration, and edit operations. Execution, reviewer, M2 association,
+and task records are read from the API's isolated database session; request
+fields cannot replace those records. Successful output remains
+`untrusted_candidate`, `candidate_only`, `unverified`, and `generated_code: false`.
+
+`POST /improvements/{patch_id}/apply` requires the URL ID to equal the ID in the
+patch contract. The response contains only a candidate configuration and its
+validation evidence. It does not activate or promote the candidate.
+
+## M6 validation endpoints
+
+`POST /validation/structural` takes the baseline and candidate configurations
+and explicit baseline identity references. Its report covers structural safety
+only; performance remains blocked. `POST /validation/dataset-integrity` reads
+the canonical dataset through the authoritative M2 loader and accepts no
+caller-supplied filesystem path.
+
+`POST /validation/comparisons` runs a synchronous development-split comparison
+in the request's database session. Baseline identity values are taken from the
+supplied baseline configuration. An omitted `task_ids` evaluates the full
+development split; a supplied list is labeled `requested_development_subset`.
+The response wraps the service report as `comparison_report` and includes
+`evaluation_scope`. Held-out validation, promotion, human approval, and rollout
+are not enabled.
+
+`POST /validation/audits` accepts prior structural, dataset-integrity, and/or
+comparison reports. The service rechecks comparison evidence against persisted
+records and returns a blocked audit; supplied reports cannot authorize
+performance claims or rollout.
+
+## POST /reviewer/authorize
+
+The legacy request remains compatible and still requires 10–100 known execution
+IDs. The endpoint validates stored traces and evidence, then returns HTTP 200
+with `status: "advisory"`, empty reliability and authorization-decision fields,
+and an explanation. Ordinary task executions are not independent ground truth
+and cannot authorize reviewers. M3 calibration provenance remains
+`provenance_only` / `unverified`; no authorization reference is resolved here.
+The operational reviewer panel remains available at
+`GET /executions/{id}/review/v1` and returns advisory panel outcomes.
 
 ## POST /tasks
 

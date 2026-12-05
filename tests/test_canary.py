@@ -1,5 +1,7 @@
-﻿import json
+﻿import copy
+import json
 from pathlib import Path
+import re
 
 import pytest
 
@@ -7,6 +9,7 @@ from reviewer.canary import (
     _make_scenarios,
     run_canary_suite,
 )
+from reviewer.specialists import run_specialist_reviewers
 
 SAMPLES = Path(__file__).resolve().parents[1] / "shared" / "sample_data"
 
@@ -171,6 +174,113 @@ def test_specialist_reviewer_results_are_included(sample_data):
     assert "rule-based-reviewer" in result["reviewer_metrics"]
     assert "tool-use-reviewer" in result["reviewer_metrics"]
     assert "task-completion-reviewer" in result["reviewer_metrics"]
+
+
+def test_specialist_inputs_are_blinded_across_scenarios_and_repetitions(
+    sample_data,
+    monkeypatch,
+):
+    execution, evidence = sample_data
+    reviewer_inputs = []
+    model_payloads = []
+    scenario_labels = {
+        scenario["scenario"]
+        for scenario in _make_scenarios(execution, evidence)
+    }
+
+    class SuccessfulResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "message": {
+                    "content": json.dumps({
+                        "verdict": "pass",
+                        "checks": [],
+                        "summary": "Test reviewer response.",
+                    })
+                }
+            }
+
+    def fake_post(_url, **kwargs):
+        model_payloads.append(
+            json.loads(kwargs["json"]["messages"][1]["content"])
+        )
+        return SuccessfulResponse()
+
+    def capture_specialist_inputs(scenario_execution, scenario_evidence, **kwargs):
+        reviewer_inputs.append(
+            (
+                copy.deepcopy(scenario_execution),
+                copy.deepcopy(scenario_evidence),
+            )
+        )
+        return run_specialist_reviewers(
+            scenario_execution,
+            scenario_evidence,
+            **kwargs,
+        )
+
+    monkeypatch.setattr("reviewer.specialists.httpx.post", fake_post)
+    result = run_canary_suite(
+        execution,
+        evidence,
+        include_specialists=True,
+        repetitions=2,
+        specialist_runner=capture_specialist_inputs,
+    )
+
+    assert len(reviewer_inputs) == 12
+    assert len(model_payloads) == 24
+    identifiers = []
+    forbidden_metadata_keys = {
+        "scenario",
+        "category",
+        "expected_outcome",
+        "expected_verdict",
+        "repetition",
+        "source_case_index",
+        "fingerprint",
+    }
+
+    for scenario_execution, scenario_evidence in reviewer_inputs:
+        execution_id = scenario_execution["execution_id"]
+        assert re.fullmatch(r"[0-9a-f]{32}", execution_id)
+        assert scenario_evidence["execution_id"] == execution_id
+        assert execution_id != execution["execution_id"]
+        assert not forbidden_metadata_keys.intersection(scenario_execution)
+        assert not forbidden_metadata_keys.intersection(scenario_evidence)
+        identifiers.append(execution_id)
+
+    assert len(set(identifiers)) == 12
+
+    for payload in model_payloads:
+        serialized = json.dumps(payload, sort_keys=True)
+        payload_keys = set()
+        pending = [payload]
+        while pending:
+            value = pending.pop()
+            if isinstance(value, dict):
+                payload_keys.update(value)
+                pending.extend(value.values())
+            elif isinstance(value, list):
+                pending.extend(value)
+
+        assert not forbidden_metadata_keys.intersection(payload_keys)
+        assert all(label not in serialized for label in scenario_labels)
+        assert "canary_1_" not in serialized
+        assert "canary_2_" not in serialized
+
+    rule_records = [
+        record
+        for record in result["results"]
+        if record["reviewer"] == "rule-based-reviewer"
+    ]
+    assert len(rule_records) == 12
+    assert {record["scenario"] for record in rule_records} == scenario_labels
+    assert {record["repetition"] for record in rule_records} == {1, 2}
+
 
 def _make_distinct_arithmetic_case(execution, evidence, number):
     import copy

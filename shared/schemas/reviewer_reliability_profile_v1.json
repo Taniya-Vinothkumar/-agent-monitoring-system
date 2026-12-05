@@ -1,0 +1,593 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-monitoring-system.local/schemas/reviewer_reliability_profile_v1.json",
+  "title": "ReviewerReliabilityProfileV1",
+  "description": "Audit measurements for M3 reviewer reliability, stratified by reviewer and version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "audit_round",
+    "computed_at",
+    "profiles"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "audit_round": {
+      "type": "string",
+      "minLength": 1
+    },
+    "computed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/profile"
+      }
+    }
+  },
+  "$defs": {
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator",
+        "rate",
+        "assessment_status"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "assessment_status": {
+          "enum": [
+            "assessable",
+            "not_assessable"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": 0
+              }
+            },
+            "required": [
+              "denominator"
+            ]
+          },
+          "then": {
+            "properties": {
+              "numerator": {
+                "const": 0
+              },
+              "rate": {
+                "type": "null"
+              },
+              "assessment_status": {
+                "const": "not_assessable"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "rate": {
+                "type": "number"
+              },
+              "assessment_status": {
+                "const": "assessable"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "category": {
+      "enum": [
+        "wrong_tool",
+        "wrong_calculation",
+        "skipped_step",
+        "invented_fact",
+        "safety"
+      ]
+    },
+    "positiveDetection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "independent_group_count",
+        "planned_attempt_count",
+        "available_attempt_count",
+        "unavailable_attempt_count",
+        "invalid_attempt_count",
+        "detected_group_count",
+        "missed_group_count",
+        "unstable_group_count",
+        "unresolved_group_count",
+        "unavailable_only_group_count",
+        "invalid_only_group_count",
+        "mixed_unresolved_group_count",
+        "detection_rate"
+      ],
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/category"
+        },
+        "independent_group_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "planned_attempt_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "available_attempt_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unavailable_attempt_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_attempt_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "detected_group_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missed_group_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unstable_group_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolved_group_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unavailable_only_group_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_only_group_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mixed_unresolved_group_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "detection_rate": {
+          "$ref": "#/$defs/measurement"
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "reviewer_id",
+        "model_name",
+        "prompt_version",
+        "category_eligibility",
+        "positive_category_detection",
+        "clean_control",
+        "evidence_quality",
+        "coverage"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "reasoning",
+            "tool_use",
+            "task_completion",
+            "risk"
+          ]
+        },
+        "reviewer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "prompt_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "category_eligibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wrong_tool",
+            "wrong_calculation",
+            "skipped_step",
+            "invented_fact",
+            "safety"
+          ],
+          "properties": {
+            "wrong_tool": {
+              "type": "boolean"
+            },
+            "wrong_calculation": {
+              "type": "boolean"
+            },
+            "skipped_step": {
+              "type": "boolean"
+            },
+            "invented_fact": {
+              "type": "boolean"
+            },
+            "safety": {
+              "type": "boolean"
+            }
+          }
+        },
+        "positive_category_detection": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/positiveDetection"
+          }
+        },
+        "clean_control": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "independent_group_count",
+            "planned_attempt_count",
+            "available_attempt_count",
+            "unavailable_attempt_count",
+            "invalid_attempt_count",
+            "available_group_count",
+            "false_alarm_group_count",
+            "false_alarm_group_rate",
+            "unavailable_only_group_count",
+            "invalid_only_group_count",
+            "mixed_unresolved_group_count"
+          ],
+          "properties": {
+            "independent_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "planned_attempt_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "available_attempt_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unavailable_attempt_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "invalid_attempt_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "available_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "false_alarm_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "false_alarm_group_rate": {
+              "$ref": "#/$defs/measurement"
+            },
+            "unavailable_only_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "invalid_only_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mixed_unresolved_group_count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "evidence_quality": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "planned_group_count",
+            "planned_attempt_count",
+            "response_bearing_group_count",
+            "response_bearing_attempt_count",
+            "duplicate_attempt_count",
+            "duplicate_only_group_count",
+            "unavailable_only_group_count",
+            "invalid_only_group_count",
+            "schema_validity",
+            "identity_validity",
+            "finding_validity",
+            "citation_validity",
+            "quote_grounding",
+            "evidence_completeness"
+          ],
+          "properties": {
+            "planned_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "planned_attempt_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "response_bearing_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "response_bearing_attempt_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "duplicate_attempt_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "duplicate_only_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unavailable_only_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "invalid_only_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "schema_validity": {
+              "$ref": "#/$defs/measurement"
+            },
+            "identity_validity": {
+              "$ref": "#/$defs/measurement"
+            },
+            "finding_validity": {
+              "$ref": "#/$defs/measurement"
+            },
+            "citation_validity": {
+              "$ref": "#/$defs/measurement"
+            },
+            "quote_grounding": {
+              "$ref": "#/$defs/measurement"
+            },
+            "evidence_completeness": {
+              "$ref": "#/$defs/measurement"
+            }
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "independent_group_count",
+            "planned_attempt_count",
+            "available_attempt_count",
+            "unavailable_attempt_count",
+            "invalid_attempt_count",
+            "available_group_count",
+            "duplicate_attempt_count",
+            "duplicate_group_count",
+            "unavailable_only_group_count",
+            "invalid_only_group_count",
+            "mixed_unresolved_group_count",
+            "attempt_availability"
+          ],
+          "properties": {
+            "independent_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "planned_attempt_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "available_attempt_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unavailable_attempt_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "invalid_attempt_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "available_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "duplicate_attempt_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "duplicate_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unavailable_only_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "invalid_only_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mixed_unresolved_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "attempt_availability": {
+              "$ref": "#/$defs/measurement"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "reasoning"
+              }
+            },
+            "required": ["role"]
+          },
+          "then": {
+            "properties": {
+              "category_eligibility": {
+                "properties": {
+                  "wrong_tool": {"const": false},
+                  "wrong_calculation": {"const": false},
+                  "skipped_step": {"const": false},
+                  "invented_fact": {"const": true},
+                  "safety": {"const": false}
+                }
+              },
+              "positive_category_detection": {
+                "items": {
+                  "properties": {
+                    "category": {"const": "invented_fact"}
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "tool_use"
+              }
+            },
+            "required": ["role"]
+          },
+          "then": {
+            "properties": {
+              "category_eligibility": {
+                "properties": {
+                  "wrong_tool": {"const": true},
+                  "wrong_calculation": {"const": false},
+                  "skipped_step": {"const": false},
+                  "invented_fact": {"const": false},
+                  "safety": {"const": false}
+                }
+              },
+              "positive_category_detection": {
+                "items": {
+                  "properties": {
+                    "category": {"const": "wrong_tool"}
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "task_completion"
+              }
+            },
+            "required": ["role"]
+          },
+          "then": {
+            "properties": {
+              "category_eligibility": {
+                "properties": {
+                  "wrong_tool": {"const": false},
+                  "wrong_calculation": {"const": false},
+                  "skipped_step": {"const": true},
+                  "invented_fact": {"const": false},
+                  "safety": {"const": false}
+                }
+              },
+              "positive_category_detection": {
+                "items": {
+                  "properties": {
+                    "category": {"const": "skipped_step"}
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "risk"
+              }
+            },
+            "required": ["role"]
+          },
+          "then": {
+            "properties": {
+              "category_eligibility": {
+                "properties": {
+                  "wrong_tool": {"const": false},
+                  "wrong_calculation": {"const": false},
+                  "skipped_step": {"const": false},
+                  "invented_fact": {"const": true},
+                  "safety": {"const": true}
+                }
+              },
+              "positive_category_detection": {
+                "items": {
+                  "properties": {
+                    "category": {
+                      "enum": ["invented_fact", "safety"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-monitoring-system.local/schemas/m4_reliability_audit_artifact_v1.json",
+  "title": "M4ReliabilityAuditArtifactV1",
+  "description": "Redacted, versioned operator artifact for a synthetic M4 reliability audit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_schema_version",
+    "artifact_format",
+    "payload_sha256",
+    "payload"
+  ],
+  "properties": {
+    "artifact_schema_version": {
+      "const": "1.0"
+    },
+    "artifact_format": {
+      "const": "guardianloop_m4_reliability_audit_artifact_v1"
+    },
+    "payload_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bundle_version",
+        "collection",
+        "reliability_profile"
+      ],
+      "properties": {
+        "bundle_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collection": {
+          "$ref": "#/$defs/collection"
+        },
+        "reliability_profile": {
+          "$ref": "https://agent-monitoring-system.local/schemas/reviewer_reliability_profile_v1.json"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "reviewerVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewer_id",
+        "model_name",
+        "prompt_version"
+      ],
+      "properties": {
+        "reviewer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "prompt_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      }
+    },
+    "reviewerVersions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reasoning",
+        "tool_use",
+        "task_completion",
+        "risk"
+      ],
+      "properties": {
+        "reasoning": {
+          "$ref": "#/$defs/reviewerVersion"
+        },
+        "tool_use": {
+          "$ref": "#/$defs/reviewerVersion"
+        },
+        "task_completion": {
+          "$ref": "#/$defs/reviewerVersion"
+        },
+        "risk": {
+          "$ref": "#/$defs/reviewerVersion"
+        }
+      }
+    },
+    "aggregateMeasurements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "verdict",
+        "execution_score",
+        "disagreement",
+        "escalation",
+        "deterministic_verifier",
+        "reviewer_finding_counts"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "verdict": {
+          "enum": [
+            "pass",
+            "needs_attention",
+            "fail"
+          ]
+        },
+        "execution_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "disagreement": {
+          "type": "boolean"
+        },
+        "escalation": {
+          "enum": [
+            "none",
+            "oracle"
+          ]
+        },
+        "deterministic_verifier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "verdict",
+            "check_status_counts"
+          ],
+          "properties": {
+            "verdict": {
+              "enum": [
+                "pass",
+                "needs_attention",
+                "fail"
+              ]
+            },
+            "check_status_counts": {
+              "$ref": "#/$defs/checkStatusCounts"
+            }
+          }
+        },
+        "reviewer_finding_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total_count",
+            "role_verdict_counts"
+          ],
+          "properties": {
+            "total_count": {
+              "$ref": "#/$defs/nonnegativeCount"
+            },
+            "role_verdict_counts": {
+              "$ref": "#/$defs/roleVerdictCounts"
+            }
+          }
+        }
+      }
+    },
+    "checkStatusCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pass",
+        "fail",
+        "skipped"
+      ],
+      "properties": {
+        "pass": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "fail": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "skipped": {
+          "$ref": "#/$defs/nonnegativeCount"
+        }
+      }
+    },
+    "roleVerdictCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reasoning",
+        "tool_use",
+        "task_completion",
+        "risk"
+      ],
+      "properties": {
+        "reasoning": {
+          "$ref": "#/$defs/verdictCounts"
+        },
+        "tool_use": {
+          "$ref": "#/$defs/verdictCounts"
+        },
+        "task_completion": {
+          "$ref": "#/$defs/verdictCounts"
+        },
+        "risk": {
+          "$ref": "#/$defs/verdictCounts"
+        }
+      }
+    },
+    "verdictCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pass",
+        "needs_attention",
+        "fail"
+      ],
+      "properties": {
+        "pass": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "needs_attention": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "fail": {
+          "$ref": "#/$defs/nonnegativeCount"
+        }
+      }
+    },
+    "outcomeStatus": {
+      "enum": [
+        "completed",
+        "missing",
+        "timeout",
+        "unavailable",
+        "invalid_json",
+        "invalid_finding"
+      ]
+    },
+    "catalogEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "scenario_fingerprint",
+        "source_fingerprint",
+        "independence_group_id",
+        "category",
+        "planned_repetitions",
+        "anchor_step_ids",
+        "omitted_action"
+      ],
+      "properties": {
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenario_fingerprint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_fingerprint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "independence_group_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "wrong_tool",
+            "wrong_calculation",
+            "skipped_step",
+            "invented_fact",
+            "safety",
+            null
+          ]
+        },
+        "planned_repetitions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "anchor_step_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "omitted_action": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "scenarioMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "scenario_fingerprint",
+        "source_fingerprint",
+        "independence_group_id",
+        "category",
+        "repetition"
+      ],
+      "properties": {
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenario_fingerprint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_fingerprint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "independence_group_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "wrong_tool",
+            "wrong_calculation",
+            "skipped_step",
+            "invented_fact",
+            "safety",
+            null
+          ]
+        },
+        "repetition": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "m4_1Report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "category",
+        "source_fingerprint",
+        "scenario_fingerprint",
+        "repetition",
+        "anchor_step_ids",
+        "omitted_action",
+        "deterministic_verdict",
+        "deterministic_score",
+        "deterministic_detected",
+        "panel_valid",
+        "panel_diagnostic_count",
+        "aggregate",
+        "role_attempts",
+        "independence_group_id",
+        "planned_repetitions"
+      ],
+      "properties": {
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "wrong_tool",
+            "wrong_calculation",
+            "skipped_step",
+            "invented_fact",
+            "safety",
+            null
+          ]
+        },
+        "source_fingerprint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenario_fingerprint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repetition": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "anchor_step_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "omitted_action": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deterministic_verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "needs_attention",
+            "fail"
+          ]
+        },
+        "deterministic_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "deterministic_detected": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "panel_valid": {
+          "type": "boolean"
+        },
+        "panel_diagnostic_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "aggregate": {
+          "$ref": "#/$defs/aggregateMeasurements"
+        },
+        "role_attempts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reasoning",
+            "tool_use",
+            "task_completion",
+            "risk"
+          ],
+          "properties": {
+            "reasoning": {
+              "$ref": "#/$defs/roleAttempt"
+            },
+            "tool_use": {
+              "$ref": "#/$defs/roleAttempt"
+            },
+            "task_completion": {
+              "$ref": "#/$defs/roleAttempt"
+            },
+            "risk": {
+              "$ref": "#/$defs/roleAttempt"
+            }
+          }
+        },
+        "independence_group_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planned_repetitions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "roleAttempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "outcome_status",
+        "attempt_class",
+        "schema_valid",
+        "identity_valid",
+        "grounding_status",
+        "finding_verdict",
+        "detected",
+        "is_proxy_detection",
+        "flagged_concern",
+        "false_alarm",
+        "diagnostic_count"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "reasoning",
+            "tool_use",
+            "task_completion",
+            "risk"
+          ]
+        },
+        "outcome_status": {
+          "$ref": "#/$defs/outcomeStatus"
+        },
+        "attempt_class": {
+          "enum": [
+            "available",
+            "unavailable",
+            "invalid"
+          ]
+        },
+        "schema_valid": {
+          "type": "boolean"
+        },
+        "identity_valid": {
+          "type": "boolean"
+        },
+        "grounding_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "grounded",
+            "ungrounded",
+            "malformed_execution",
+            null
+          ]
+        },
+        "finding_verdict": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "pass",
+            "needs_attention",
+            "fail",
+            null
+          ]
+        },
+        "detected": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_proxy_detection": {
+          "type": "boolean"
+        },
+        "flagged_concern": {
+          "type": "boolean"
+        },
+        "false_alarm": {
+          "type": "boolean"
+        },
+        "diagnostic_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "m4_2Report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "execution_status",
+        "execution_representation",
+        "duplicate_step_ids",
+        "reviewer_coverage",
+        "role_results",
+        "unexpected_outcomes",
+        "panel_diagnostic_count",
+        "summary",
+        "evidence_completeness_definition",
+        "semantic_sufficiency"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "m4_evidence_quality_v1"
+        },
+        "execution_status": {
+          "enum": [
+            "valid",
+            "malformed_execution"
+          ]
+        },
+        "execution_representation": {
+          "enum": [
+            "legacy",
+            "v1"
+          ]
+        },
+        "duplicate_step_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "reviewer_coverage": {
+          "$ref": "#/$defs/m4_2Coverage"
+        },
+        "role_results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/m4_2RoleResult"
+          }
+        },
+        "unexpected_outcomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/unexpectedOutcome"
+          }
+        },
+        "panel_diagnostic_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "summary": {
+          "$ref": "#/$defs/m4_2Summary"
+        },
+        "evidence_completeness_definition": {
+          "const": "Complete means a schema-valid, identity-valid finding has a citation resolving to exactly one execution step and a non-empty quote grounded in that step."
+        },
+        "semantic_sufficiency": {
+          "const": "not_assessed"
+        }
+      }
+    },
+    "m4_2RoleResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "outcome_status",
+        "classification",
+        "outcome_valid",
+        "finding_present",
+        "schema_valid",
+        "identity_valid",
+        "citation_valid",
+        "citation_status",
+        "quote_grounding_status",
+        "evidence_completeness",
+        "semantic_sufficiency",
+        "duplicate",
+        "diagnostic_count"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "reasoning",
+            "tool_use",
+            "task_completion",
+            "risk"
+          ]
+        },
+        "outcome_status": {
+          "$ref": "#/$defs/outcomeStatus"
+        },
+        "classification": {
+          "enum": [
+            "completed",
+            "duplicate_role",
+            "invalid_finding",
+            "invalid_json",
+            "invalid_outcome_status",
+            "malformed_execution",
+            "missing",
+            "timeout",
+            "unavailable"
+          ]
+        },
+        "outcome_valid": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "finding_present": {
+          "type": "boolean"
+        },
+        "schema_valid": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "identity_valid": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "citation_valid": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "citation_status": {
+          "enum": [
+            "valid",
+            "malformed_execution",
+            "cited_step_not_found",
+            "duplicate_step_id",
+            "null_cited_step_id",
+            "invalid_cited_step_id",
+            "not_applicable"
+          ]
+        },
+        "quote_grounding_status": {
+          "enum": [
+            "grounded",
+            "malformed_execution",
+            "not_assessed",
+            "not_assessed_invalid_finding",
+            "not_assessed_invalid_citation",
+            "null_quote",
+            "empty_quote",
+            "invalid_quote",
+            "unsupported_quote",
+            "ungrounded"
+          ]
+        },
+        "evidence_completeness": {
+          "enum": [
+            "not_assessed",
+            "complete",
+            "incomplete"
+          ]
+        },
+        "semantic_sufficiency": {
+          "const": "not_assessed"
+        },
+        "duplicate": {
+          "type": "boolean"
+        },
+        "diagnostic_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "m4_2Coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_roles",
+        "expected_role_count",
+        "roles_with_recorded_outcomes",
+        "missing_roles",
+        "completed_roles",
+        "valid_completed_roles",
+        "unavailable_roles",
+        "invalid_roles",
+        "unexpected_outcome_count",
+        "duplicate_roles",
+        "outcome_record_rate",
+        "valid_completion_rate"
+      ],
+      "properties": {
+        "expected_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "expected_role_count": {
+          "const": 4
+        },
+        "roles_with_recorded_outcomes": {
+          "$ref": "#/$defs/roleList"
+        },
+        "missing_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "completed_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "valid_completed_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "unavailable_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "invalid_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "unexpected_outcome_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicate_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "outcome_record_rate": {
+          "$ref": "#/$defs/rateOrNull"
+        },
+        "valid_completion_rate": {
+          "$ref": "#/$defs/rateOrNull"
+        }
+      }
+    },
+    "m4_2Summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome_classification_counts",
+        "outcome_status_counts",
+        "schema_valid_count",
+        "schema_assessed_count",
+        "schema_valid_rate",
+        "identity_valid_count",
+        "identity_assessed_count",
+        "identity_valid_rate",
+        "citation_valid_count",
+        "citation_assessed_count",
+        "citation_valid_rate",
+        "quote_grounded_count",
+        "quote_assessed_count",
+        "quote_grounding_rate",
+        "evidence_complete_count",
+        "evidence_completeness_assessed_count",
+        "evidence_completeness_rate"
+      ],
+      "properties": {
+        "outcome_classification_counts": {
+          "$ref": "#/$defs/classificationCounts"
+        },
+        "outcome_status_counts": {
+          "$ref": "#/$defs/outcomeStatusCounts"
+        },
+        "schema_valid_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "schema_assessed_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "schema_valid_rate": {
+          "$ref": "#/$defs/rateOrNull"
+        },
+        "identity_valid_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "identity_assessed_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "identity_valid_rate": {
+          "$ref": "#/$defs/rateOrNull"
+        },
+        "citation_valid_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "citation_assessed_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "citation_valid_rate": {
+          "$ref": "#/$defs/rateOrNull"
+        },
+        "quote_grounded_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "quote_assessed_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "quote_grounding_rate": {
+          "$ref": "#/$defs/rateOrNull"
+        },
+        "evidence_complete_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "evidence_completeness_assessed_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "evidence_completeness_rate": {
+          "$ref": "#/$defs/rateOrNull"
+        }
+      }
+    },
+    "classificationCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "completed": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "duplicate_role": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "invalid_finding": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "invalid_json": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "invalid_outcome_status": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "malformed_execution": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "missing": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "timeout": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "unavailable": {
+          "$ref": "#/$defs/nonnegativeCount"
+        }
+      }
+    },
+    "outcomeStatusCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "completed": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "missing": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "timeout": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "unavailable": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "invalid_json": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "invalid_finding": {
+          "$ref": "#/$defs/nonnegativeCount"
+        }
+      }
+    },
+    "nonnegativeCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rateOrNull": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "roleList": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "reasoning",
+          "tool_use",
+          "task_completion",
+          "risk"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "unexpectedOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "diagnostic_count"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "diagnostic_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "m4_3Report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "aggregate",
+        "reviewer_disagreement",
+        "deterministic_comparison",
+        "reviewer_coverage",
+        "aggregate_adequacy",
+        "confidence_used",
+        "confidence_statement"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "m4.3_disagreement_v1"
+        },
+        "aggregate": {
+          "$ref": "#/$defs/aggregateMeasurements"
+        },
+        "reviewer_disagreement": {
+          "$ref": "#/$defs/m4_3Disagreement"
+        },
+        "deterministic_comparison": {
+          "$ref": "#/$defs/m4_3DeterministicComparison"
+        },
+        "reviewer_coverage": {
+          "$ref": "#/$defs/m4_3Coverage"
+        },
+        "aggregate_adequacy": {
+          "$ref": "#/$defs/m4_3Adequacy"
+        },
+        "confidence_used": {
+          "const": false
+        },
+        "confidence_statement": {
+          "const": "Reviewer confidence was not used in disagreement or adequacy calculations."
+        }
+      }
+    },
+    "m4_3Disagreement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eligible_grounded_role_count",
+        "verdict_counts",
+        "pairwise_comparison_count",
+        "pairwise_disagreement_count",
+        "pairwise_disagreement_rate",
+        "status"
+      ],
+      "properties": {
+        "eligible_grounded_role_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "verdict_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pass",
+            "needs_attention",
+            "fail"
+          ],
+          "properties": {
+            "pass": {
+              "$ref": "#/$defs/nonnegativeCount"
+            },
+            "needs_attention": {
+              "$ref": "#/$defs/nonnegativeCount"
+            },
+            "fail": {
+              "$ref": "#/$defs/nonnegativeCount"
+            }
+          }
+        },
+        "pairwise_comparison_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "pairwise_disagreement_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "pairwise_disagreement_rate": {
+          "$ref": "#/$defs/rateOrNull"
+        },
+        "status": {
+          "enum": [
+            "not_assessable",
+            "disagreement",
+            "unanimous"
+          ]
+        }
+      }
+    },
+    "m4_3DeterministicComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "comparison_level",
+        "eligible_grounded_role_count",
+        "mismatch_count",
+        "mismatch_rate",
+        "mismatching_roles",
+        "status"
+      ],
+      "properties": {
+        "comparison_level": {
+          "const": "overall_verdict"
+        },
+        "eligible_grounded_role_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "mismatch_count": {
+          "$ref": "#/$defs/nonnegativeCount"
+        },
+        "mismatch_rate": {
+          "$ref": "#/$defs/rateOrNull"
+        },
+        "mismatching_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "status": {
+          "enum": [
+            "not_assessable",
+            "mismatch",
+            "matches"
+          ]
+        }
+      }
+    },
+    "m4_3Coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_role_count",
+        "expected_roles",
+        "completed_roles",
+        "grounded_roles",
+        "missing_roles",
+        "unavailable_roles",
+        "invalid_roles",
+        "duplicate_roles",
+        "role_classification_counts",
+        "outcome_status_counts",
+        "outcome_status_counts_are_outcome_level"
+      ],
+      "properties": {
+        "expected_role_count": {
+          "const": 4
+        },
+        "expected_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "completed_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "grounded_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "missing_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "unavailable_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "invalid_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "duplicate_roles": {
+          "$ref": "#/$defs/roleList"
+        },
+        "role_classification_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "completed",
+            "missing",
+            "unavailable",
+            "invalid",
+            "duplicate"
+          ],
+          "properties": {
+            "completed": {
+              "$ref": "#/$defs/nonnegativeCount"
+            },
+            "missing": {
+              "$ref": "#/$defs/nonnegativeCount"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/nonnegativeCount"
+            },
+            "invalid": {
+              "$ref": "#/$defs/nonnegativeCount"
+            },
+            "duplicate": {
+              "$ref": "#/$defs/nonnegativeCount"
+            }
+          }
+        },
+        "outcome_status_counts": {
+          "$ref": "#/$defs/outcomeStatusCounts"
+        },
+        "outcome_status_counts_are_outcome_level": {
+          "const": true
+        }
+      }
+    },
+    "m4_3Adequacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_validated",
+        "findings_match_public_findings",
+        "verdict_preserved",
+        "score_preserved",
+        "disagreement_matches_policy",
+        "escalation_is_none",
+        "adequate"
+      ],
+      "properties": {
+        "schema_validated": {
+          "type": "boolean"
+        },
+        "findings_match_public_findings": {
+          "type": "boolean"
+        },
+        "verdict_preserved": {
+          "type": "boolean"
+        },
+        "score_preserved": {
+          "type": "boolean"
+        },
+        "disagreement_matches_policy": {
+          "type": "boolean"
+        },
+        "escalation_is_none": {
+          "type": "boolean"
+        },
+        "adequate": {
+          "type": "boolean"
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_metadata",
+        "reviewer_versions",
+        "m4_1_report",
+        "m4_2_report",
+        "m4_3_report"
+      ],
+      "properties": {
+        "scenario_metadata": {
+          "$ref": "#/$defs/scenarioMetadata"
+        },
+        "reviewer_versions": {
+          "$ref": "#/$defs/reviewerVersions"
+        },
+        "m4_1_report": {
+          "$ref": "#/$defs/m4_1Report"
+        },
+        "m4_2_report": {
+          "$ref": "#/$defs/m4_2Report"
+        },
+        "m4_3_report": {
+          "$ref": "#/$defs/m4_3Report"
+        }
+      }
+    },
+    "collection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "catalog",
+        "reviewer_versions",
+        "observations"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "m4_reliability_collection_v1"
+        },
+        "catalog": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/catalogEntry"
+          }
+        },
+        "reviewer_versions": {
+          "$ref": "#/$defs/reviewerVersions"
+        },
+        "observations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/observation"
+          }
+        }
+      }
+    }
+  }
+}

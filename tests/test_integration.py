@@ -77,6 +77,157 @@ def test_reviewer_catches_injected_faults_end_to_end(client):
     assert {i["fault_injection"] for i in listing} == {"wrong_tool_result", "inconsistent_answer"}
 
 
+def test_unsupported_task_cannot_receive_pass(client):
+    response = client.post(
+        "/api/tasks",
+        json={"task": "Explain quantum entanglement."},
+    )
+    assert response.status_code == 201
+
+    review = client.get(
+        f"/api/executions/{response.json()['execution_id']}/review"
+    ).json()
+
+    assert review["verdict"] == "fail"
+    verification = next(
+        check
+        for check in review["checks"]
+        if check["check_id"] == "tool_results_independently_verified"
+    )
+    assert verification["status"] == "fail"
+    assert "unverified" in verification["detail"].lower()
+
+
+def test_word_count_task_is_independently_verified(client):
+    response = client.post(
+        "/api/tasks",
+        json={"task": "Count the words in: the quick brown fox"},
+    )
+    execution_id = response.json()["execution_id"]
+
+    trace = client.get(f"/api/executions/{execution_id}").json()
+    evidence = client.get(f"/api/executions/{execution_id}/evidence").json()
+    review = client.get(f"/api/executions/{execution_id}/review").json()
+
+    assert response.status_code == 201
+    assert next(step for step in trace["steps"] if step["type"] == "tool_call")[
+        "name"
+    ] == "text_extraction"
+    assert evidence["verifiable_claims"] == [
+        {
+            "step_id": 2,
+            "kind": "word_count",
+            "input": "the quick brown fox",
+            "claimed_result": 4.0,
+        }
+    ]
+    assert review["verdict"] == "pass"
+    assert next(
+        check
+        for check in review["checks"]
+        if check["check_id"] == "tool_results_independently_verified"
+    )["status"] == "pass"
+
+
+def test_injected_wrong_word_count_is_caught(client):
+    response = client.post(
+        "/api/tasks",
+        json={
+            "task": "Count the words in: the quick brown fox",
+            "fault_injection": "wrong_tool_result",
+        },
+    )
+    execution_id = response.json()["execution_id"]
+
+    review = client.get(f"/api/executions/{execution_id}/review").json()
+
+    assert review["verdict"] == "fail"
+    assert {
+        check["check_id"]
+        for check in review["checks"]
+        if check["status"] == "fail"
+    } == {"tool_results_independently_verified"}
+
+
+def test_arithmetic_remains_independently_verified(client):
+    response = client.post(
+        "/api/tasks",
+        json={"task": "What is 6 * 7?"},
+    )
+    execution_id = response.json()["execution_id"]
+    evidence = client.get(f"/api/executions/{execution_id}/evidence").json()
+    review = client.get(f"/api/executions/{execution_id}/review").json()
+
+    assert response.status_code == 201
+    assert evidence["verifiable_claims"][0]["kind"] == "arithmetic"
+    assert review["verdict"] == "pass"
+    assert next(
+        check
+        for check in review["checks"]
+        if check["check_id"] == "tool_results_independently_verified"
+    )["status"] == "pass"
+
+
+def test_email_extraction_uses_email_field_and_checker(client):
+    response = client.post(
+        "/api/tasks",
+        json={"task": "Extract email from: avery@example.com"},
+    )
+    execution_id = response.json()["execution_id"]
+
+    trace = client.get(f"/api/executions/{execution_id}").json()
+    evidence = client.get(f"/api/executions/{execution_id}/evidence").json()
+    review = client.get(f"/api/executions/{execution_id}/review").json()
+    tool_step = next(step for step in trace["steps"] if step["type"] == "tool_call")
+
+    assert response.status_code == 201
+    assert tool_step["name"] == "text_extraction"
+    assert tool_step["input"] == {
+        "text": "avery@example.com",
+        "field": "emails",
+    }
+    assert tool_step["output"] == {"matches": ["avery@example.com"]}
+    assert evidence["verifiable_claims"] == []
+    assert review["verdict"] == "pass"
+    assert next(
+        check
+        for check in review["checks"]
+        if check["check_id"] == "tool_results_independently_verified"
+    )["status"] == "pass"
+
+
+@pytest.mark.parametrize(
+    ("task", "tool_name"),
+    [
+        ("Show all open invoices.", "business_database_query"),
+        ("Find the policy for expense reimbursement.", "policy_document_search"),
+    ],
+)
+def test_m1_structured_tools_are_verified_without_numeric_claims(
+    client,
+    task,
+    tool_name,
+):
+    response = client.post("/api/tasks", json={"task": task})
+    execution_id = response.json()["execution_id"]
+
+    trace = client.get(f"/api/executions/{execution_id}").json()
+    evidence = client.get(f"/api/executions/{execution_id}/evidence").json()
+    review = client.get(f"/api/executions/{execution_id}/review").json()
+
+    assert response.status_code == 201
+    assert evidence["verifiable_claims"] == []
+    assert next(step for step in trace["steps"] if step["type"] == "tool_call")[
+        "name"
+    ] == tool_name
+    assert review["verdict"] == "pass"
+    assert next(
+        check
+        for check in review["checks"]
+        if check["check_id"] == "tool_results_independently_verified"
+    )["status"] == "pass"
+
+
 def test_failed_run_is_reviewed_too(client):
     body = client.post("/api/tasks", json={"task": "Compute 10 / 0"}).json()
     assert body["status"] == "failed" and body["verdict"] == "fail"

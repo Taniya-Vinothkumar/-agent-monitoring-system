@@ -1,0 +1,173 @@
+{
+  "$defs": {
+    "M6DevelopmentComparisonResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "report_type": {
+          "const": "m6_development_comparison_v1",
+          "title": "Report Type",
+          "type": "string"
+        },
+        "comparison_status": {
+          "const": "completed",
+          "title": "Comparison Status",
+          "type": "string"
+        },
+        "dataset": {
+          "additionalProperties": true,
+          "title": "Dataset",
+          "type": "object"
+        },
+        "baseline_configuration": {
+          "additionalProperties": true,
+          "title": "Baseline Configuration",
+          "type": "object"
+        },
+        "baseline_configuration_payload": {
+          "additionalProperties": true,
+          "title": "Baseline Configuration Payload",
+          "type": "object"
+        },
+        "candidate_configuration": {
+          "additionalProperties": true,
+          "title": "Candidate Configuration",
+          "type": "object"
+        },
+        "candidate_configuration_payload": {
+          "additionalProperties": true,
+          "title": "Candidate Configuration Payload",
+          "type": "object"
+        },
+        "task_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Task Ids",
+          "type": "array"
+        },
+        "execution_ids": {
+          "additionalProperties": true,
+          "title": "Execution Ids",
+          "type": "object"
+        },
+        "per_task": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Per Task",
+          "type": "array"
+        },
+        "counts": {
+          "additionalProperties": true,
+          "title": "Counts",
+          "type": "object"
+        },
+        "improvements": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Improvements",
+          "type": "array"
+        },
+        "regressions": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Regressions",
+          "type": "array"
+        },
+        "dimension_comparisons": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Dimension Comparisons",
+          "type": "array"
+        },
+        "checks": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "stages": {
+          "additionalProperties": true,
+          "title": "Stages",
+          "type": "object"
+        },
+        "structural_report": {
+          "additionalProperties": true,
+          "title": "Structural Report",
+          "type": "object"
+        },
+        "dataset_integrity_report": {
+          "additionalProperties": true,
+          "title": "Dataset Integrity Report",
+          "type": "object"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "comparison_sha256": {
+          "title": "Comparison Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "report_type",
+        "comparison_status",
+        "dataset",
+        "baseline_configuration",
+        "baseline_configuration_payload",
+        "candidate_configuration",
+        "candidate_configuration_payload",
+        "task_ids",
+        "execution_ids",
+        "per_task",
+        "counts",
+        "improvements",
+        "regressions",
+        "dimension_comparisons",
+        "checks",
+        "stages",
+        "structural_report",
+        "dataset_integrity_report",
+        "limitations",
+        "comparison_sha256"
+      ],
+      "title": "M6DevelopmentComparisonResponse",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "comparison_report": {
+      "$ref": "#/$defs/M6DevelopmentComparisonResponse"
+    },
+    "evaluation_scope": {
+      "enum": [
+        "full_development_split",
+        "requested_development_subset"
+      ],
+      "title": "Evaluation Scope",
+      "type": "string"
+    }
+  },
+  "required": [
+    "comparison_report",
+    "evaluation_scope"
+  ],
+  "title": "M6ComparisonResponse",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guardianloop.local/schemas/m6_comparison_response.json"
+}

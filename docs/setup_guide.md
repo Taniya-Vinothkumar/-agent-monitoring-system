@@ -45,6 +45,55 @@ pytest tests/test_agent.py tests/test_trace.py   # Person 1 only
 
 Tests use an in-memory database and never write to `data/`.
 
+## 4. Offline M4 reliability audit
+
+The audit uses the repository's default synthetic scenario catalog. It does
+not require the backend server or application database and does not read live
+task records or M2 benchmark data. It does require a reviewer-compatible HTTP
+service with the requested model available. The default endpoint is local,
+but a custom `--base-url` can send reviewer requests over the network; do not
+provide real execution data or sensitive values.
+
+Run from the repository root. In Windows PowerShell:
+
+```powershell
+py -3 scripts\run_m4_reliability_audit.py `
+  --audit-round "audit-round-001" `
+  --computed-at "2026-11-29T19:43:30Z"
+```
+
+The CLI arguments are:
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `--audit-round` | Yes | — | Opaque, non-sensitive identifier. It is included in the profile but hashed for the artifact filename. |
+| `--computed-at` | Yes | — | ISO-8601 timestamp that includes a timezone. |
+| `--base-url` | No | `http://localhost:11434` | HTTP(S) reviewer service endpoint. A remote endpoint may receive requests over the network. |
+| `--model` | No | `qwen2.5:3b` | Reviewer model name served by the endpoint. |
+| `--timeout-seconds` | No | `45.0` | Positive, finite reviewer request timeout. |
+| `--repetitions` | No | `1` | Positive number of planned repetitions for each default scenario. |
+| `--artifact-dir` | No | `data/m4_reliability_audits/` | Directory for the persisted artifact. |
+
+On success, stdout contains the complete synthetic audit bundle as JSON. It
+may include synthetic traces, evidence, and reviewer diagnostic details.
+Stderr contains the human-readable summary and the artifact location. The
+separately persisted, versioned artifact is privacy-minimized: it retains
+structured measurement reports and the reliability profile, but excludes raw
+traces, evidence objects, reviewer outcome objects, nested finding quotes, and
+diagnostic messages.
+
+The artifact is published under `data/m4_reliability_audits/` by default; use
+`--artifact-dir <path>` to select another directory. Existing files are never
+overwritten. Reusing an audit-round identifier in the same directory causes a
+collision and a nonzero exit. Runtime failures also return nonzero, report an
+error to stderr, and do not write JSON or a success summary to stdout/stderr.
+Audit-round identifiers must be opaque and non-sensitive because the original
+identifier is stored in the reliability profile.
+
+These profiles are audit measurements only. They are not production trust
+scores, population-calibrated scores, reviewer rankings, or authorization
+decisions.
+
 ## Working independently
 
 - **Reviewer only:** `pip install jsonschema pytest`, then `pytest tests/test_reviewer.py`.

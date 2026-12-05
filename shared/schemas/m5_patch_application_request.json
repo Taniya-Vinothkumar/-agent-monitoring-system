@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "patch_contract": {
+      "additionalProperties": true,
+      "title": "Patch Contract",
+      "type": "object"
+    },
+    "target_config": {
+      "additionalProperties": true,
+      "title": "Target Config",
+      "type": "object"
+    },
+    "feedback_records": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "minItems": 1,
+      "title": "Feedback Records",
+      "type": "array"
+    }
+  },
+  "required": [
+    "patch_contract",
+    "target_config",
+    "feedback_records"
+  ],
+  "title": "M5ApplyPatchRequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guardianloop.local/schemas/m5_patch_application_request.json"
+}

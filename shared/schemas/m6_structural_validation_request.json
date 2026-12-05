@@ -1,0 +1,53 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "baseline_config": {
+      "additionalProperties": true,
+      "title": "Baseline Config",
+      "type": "object"
+    },
+    "candidate_config": {
+      "additionalProperties": true,
+      "title": "Candidate Config",
+      "type": "object"
+    },
+    "expected_baseline_agent_id": {
+      "minLength": 1,
+      "title": "Expected Baseline Agent Id",
+      "type": "string"
+    },
+    "expected_baseline_version": {
+      "minLength": 1,
+      "title": "Expected Baseline Version",
+      "type": "string"
+    },
+    "expected_baseline_hash": {
+      "minLength": 1,
+      "title": "Expected Baseline Hash",
+      "type": "string"
+    },
+    "candidate_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Candidate Id"
+    }
+  },
+  "required": [
+    "baseline_config",
+    "candidate_config",
+    "expected_baseline_agent_id",
+    "expected_baseline_version",
+    "expected_baseline_hash"
+  ],
+  "title": "M6StructuralValidationRequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guardianloop.local/schemas/m6_structural_validation_request.json"
+}

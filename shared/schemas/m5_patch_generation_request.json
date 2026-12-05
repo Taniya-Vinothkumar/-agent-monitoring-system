@@ -1,0 +1,110 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "cluster": {
+      "additionalProperties": true,
+      "title": "Cluster",
+      "type": "object"
+    },
+    "feedback_records": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "minItems": 1,
+      "title": "Feedback Records",
+      "type": "array"
+    },
+    "target_config": {
+      "additionalProperties": true,
+      "title": "Target Config",
+      "type": "object"
+    },
+    "edit_operations": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "minItems": 1,
+      "title": "Edit Operations",
+      "type": "array"
+    },
+    "patch_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Patch Id"
+    },
+    "objective": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Objective"
+    },
+    "resource_limits": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Resource Limits"
+    },
+    "rollback_condition": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rollback Condition"
+    },
+    "affected_task_tags": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Affected Task Tags"
+    }
+  },
+  "required": [
+    "cluster",
+    "feedback_records",
+    "target_config",
+    "edit_operations"
+  ],
+  "title": "M5GeneratePatchRequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guardianloop.local/schemas/m5_patch_generation_request.json"
+}

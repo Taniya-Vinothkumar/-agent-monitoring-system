@@ -9,6 +9,8 @@ from functools import lru_cache
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+from referencing.exceptions import NoSuchResource
 
 SCHEMA_DIR = Path(__file__).resolve().parents[1] / "shared" / "schemas"
 
@@ -20,14 +22,32 @@ class SchemaValidationError(ValueError):
         self.errors = errors
 
 
+def _local_only_retrieve(uri: str) -> Resource:
+    raise NoSuchResource(ref=uri)
+
+
+@lru_cache(maxsize=1)
+def _schema_registry() -> Registry:
+    registry = Registry(retrieve=_local_only_retrieve)
+    for path in sorted(SCHEMA_DIR.glob("*.json")):
+        schema = json.loads(path.read_text(encoding="utf-8"))
+        schema_id = schema.get("$id")
+        if isinstance(schema_id, str) and schema_id:
+            registry = registry.with_resource(
+                schema_id,
+                Resource.from_contents(schema),
+            )
+    return registry
+
+
 @lru_cache
 def _validator(schema_name: str) -> Draft202012Validator:
     schema = json.loads((SCHEMA_DIR / f"{schema_name}.json").read_text(encoding="utf-8"))
-    return Draft202012Validator(schema)
+    return Draft202012Validator(schema, registry=_schema_registry())
 
 
 def schema_errors(instance: dict, schema_name: str) -> list[str]:
-    """Return human-readable errors ([] when valid). schema_name: execution | evidence | reviewer."""
+    """Return human-readable errors using only schemas in the local schema directory."""
     return [
         f"{'/'.join(map(str, e.absolute_path)) or '<root>'}: {e.message}"
         for e in sorted(_validator(schema_name).iter_errors(instance), key=lambda e: list(map(str, e.path)))
