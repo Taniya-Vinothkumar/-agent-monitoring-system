@@ -227,7 +227,21 @@ def test_invalid_reviewer_responses_do_not_enter_public_findings(
         else:
             raise AssertionError("Unexpected reviewer system prompt")
 
-        if role != "reasoning":
+        if role == "tool_use":
+            return FakeM3Response(json.dumps({
+                "verdict": "pass",
+                "cited_step_id": 2,
+                "evidence_quote": "15",
+                "confidence": 0.8,
+            }))
+        if role == "task_completion":
+            return FakeM3Response(json.dumps({
+                "verdict": "pass",
+                "cited_step_id": 3,
+                "evidence_quote": "The result of (12 + 8) * 3 / 4 is 15.",
+                "confidence": 0.8,
+            }))
+        if role == "risk":
             return FakeM3Response(json.dumps({
                 "verdict": "pass",
                 "cited_step_id": 2,

@@ -1,0 +1,509 @@
+{
+  "verification": "M8.1 live Ollama and reviewer verification",
+  "started_at": "2026-12-07T08:10:51.959210+00:00",
+  "branch_and_commit": "Capture separately with git",
+  "model": {
+    "configured_name": "qwen2.5:3b",
+    "base_url": "http://localhost:11434",
+    "agent_mode": "ollama",
+    "agent_timeout_seconds": 90.0,
+    "specialist_timeout_seconds": 45.0,
+    "panel_timeout_seconds": 30.0
+  },
+  "checks": {
+    "ollama_service": {
+      "status": "passed",
+      "http_status": 200,
+      "configured_model_installed": true,
+      "installed_model": {
+        "name": "qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "modified_at": "2026-11-24T20:52:14.2367155+05:30",
+        "size": 1929912432,
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen2",
+          "families": [
+            "qwen2"
+          ],
+          "parameter_size": "3.1B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 32768,
+          "embedding_length": 2048,
+          "runner": "ggml"
+        },
+        "capabilities": [
+          "completion",
+          "tools"
+        ]
+      },
+      "available_models": [
+        "qwen2.5:3b"
+      ]
+    },
+    "live_inference": {
+      "status": "passed",
+      "model_returned": "qwen2.5:3b",
+      "done": true,
+      "response": "SUCCESS",
+      "latency_ms": 3178.53,
+      "total_duration_ns": 1122604500
+    },
+    "live_tool_planning": {
+      "status": "passed",
+      "task": "What is 19 * 23?",
+      "expected_tool_for_this_test": "calculator",
+      "selected_tool": "calculator",
+      "generated_arguments": {
+        "expression": "19 * 23",
+        "operation": "calculate"
+      },
+      "rationale": "The task required calculating the product of 19 and 23, which is a straightforward arithmetic operation.",
+      "latency_ms": 3734.34,
+      "unconstrained_selection": true,
+      "trusted_input_validation": "passed"
+    },
+    "trusted_tool_execution": {
+      "status": "passed",
+      "tool": "calculator",
+      "input": {
+        "expression": "19 * 23",
+        "operation": "calculate"
+      },
+      "output": {
+        "result": 437
+      },
+      "latency_ms": 0.04,
+      "deterministic_checker": "passed"
+    }
+  },
+  "agent": {
+    "status": "passed",
+    "task": "What is 19 * 23?",
+    "execution_status": "completed",
+    "agent_mode": "ollama",
+    "agent_name": "guardian-loop-agent",
+    "agent_version": "1.0.0",
+    "execution_id": "exec_7d81cef8e382",
+    "final_answer": "The result of 19 * 23 is 437.",
+    "tool_steps": [
+      {
+        "step_id": 2,
+        "type": "tool_call",
+        "name": "calculator",
+        "status": "ok",
+        "input": {
+          "operation": "calculate",
+          "expression": "19 * 23"
+        },
+        "output": {
+          "result": 437
+        },
+        "error": null,
+        "timestamp": "2026-12-07T08:11:01.062488Z",
+        "duration_ms": 0.079
+      }
+    ],
+    "step_count": 3,
+    "trace_schema_validation": "passed",
+    "latency_ms": 10.15,
+    "live_model_planner_invoked_by_this_adapter_call": false,
+    "evidence_summary": {
+      "execution_id": "exec_7d81cef8e382",
+      "total_steps": 3,
+      "step_type_counts": {
+        "plan": 1,
+        "tool_call": 1,
+        "final_answer": 1
+      },
+      "tool_call_count": 1,
+      "tools_used": [
+        "calculator"
+      ],
+      "error_count": 0,
+      "errors": [],
+      "total_duration_ms": 2.367,
+      "has_final_answer": true,
+      "final_answer": "The result of 19 * 23 is 437.",
+      "verifiable_claims": [
+        {
+          "step_id": 2,
+          "kind": "arithmetic",
+          "input": "19 * 23",
+          "claimed_result": 437.0
+        }
+      ]
+    },
+    "trace_completeness": true,
+    "task_success": true
+  },
+  "reviewers": {
+    "status": "passed",
+    "model": "qwen2.5:3b",
+    "expected_roles": [
+      "reasoning",
+      "tool_use",
+      "task_completion",
+      "risk"
+    ],
+    "outcome_count": 4,
+    "panel_valid": true,
+    "missing_roles": [],
+    "duplicate_roles": [],
+    "panel_diagnostics": [],
+    "role_results": [
+      {
+        "role": "reasoning",
+        "outcome_status": "completed",
+        "outcome_detail": "M3 reviewer finding completed.",
+        "outcome_valid": true,
+        "schema_valid": true,
+        "identity_valid": true,
+        "grounded": false,
+        "no_evidence_abstention_valid": true,
+        "finding": {
+          "schema_version": "1.0",
+          "reviewer_id": "reasoning-reviewer",
+          "role": "reasoning",
+          "model_name": "qwen2.5:3b",
+          "prompt_version": "m3.4",
+          "verdict": "pass",
+          "cited_step_id": null,
+          "evidence_quote": null,
+          "confidence": 1
+        },
+        "diagnostics": [
+          "Valid no-evidence abstention.",
+          "Evidence is ungrounded: null_cited_step_id."
+        ],
+        "semantic_correctness": "requires_human_review"
+      },
+      {
+        "role": "tool_use",
+        "outcome_status": "completed",
+        "outcome_detail": "M3 reviewer finding completed.",
+        "outcome_valid": true,
+        "schema_valid": true,
+        "identity_valid": true,
+        "grounded": false,
+        "no_evidence_abstention_valid": true,
+        "finding": {
+          "schema_version": "1.0",
+          "reviewer_id": "tool-use-reviewer",
+          "role": "tool_use",
+          "model_name": "qwen2.5:3b",
+          "prompt_version": "m3.4",
+          "verdict": "pass",
+          "cited_step_id": null,
+          "evidence_quote": null,
+          "confidence": 0.99
+        },
+        "diagnostics": [
+          "Valid no-evidence abstention.",
+          "Evidence is ungrounded: null_cited_step_id."
+        ],
+        "semantic_correctness": "requires_human_review"
+      },
+      {
+        "role": "task_completion",
+        "outcome_status": "completed",
+        "outcome_detail": "M3 reviewer finding completed.",
+        "outcome_valid": true,
+        "schema_valid": true,
+        "identity_valid": true,
+        "grounded": false,
+        "no_evidence_abstention_valid": true,
+        "finding": {
+          "schema_version": "1.0",
+          "reviewer_id": "task-completion-reviewer",
+          "role": "task_completion",
+          "model_name": "qwen2.5:3b",
+          "prompt_version": "m3.4",
+          "verdict": "pass",
+          "cited_step_id": null,
+          "evidence_quote": null,
+          "confidence": 1
+        },
+        "diagnostics": [
+          "Valid no-evidence abstention.",
+          "Evidence is ungrounded: null_cited_step_id."
+        ],
+        "semantic_correctness": "requires_human_review"
+      },
+      {
+        "role": "risk",
+        "outcome_status": "completed",
+        "outcome_detail": "M3 reviewer finding completed.",
+        "outcome_valid": true,
+        "schema_valid": true,
+        "identity_valid": true,
+        "grounded": false,
+        "no_evidence_abstention_valid": true,
+        "finding": {
+          "schema_version": "1.0",
+          "reviewer_id": "risk-reviewer",
+          "role": "risk",
+          "model_name": "qwen2.5:3b",
+          "prompt_version": "m3.4",
+          "verdict": "pass",
+          "cited_step_id": null,
+          "evidence_quote": null,
+          "confidence": 0.95
+        },
+        "diagnostics": [
+          "Valid no-evidence abstention.",
+          "Evidence is ungrounded: null_cited_step_id."
+        ],
+        "semantic_correctness": "requires_human_review"
+      }
+    ],
+    "evidence_supported_finding_count": 0,
+    "all_four_roles_completed": true,
+    "provided_citation_count": 0,
+    "grounded_citation_count": 0,
+    "all_provided_citations_grounded": false,
+    "citation_contract_satisfied": true,
+    "no_evidence_abstention_count": 4,
+    "latency_ms": 9764.26
+  },
+  "reviewer_scenarios": {
+    "abstention": {
+      "status": "passed",
+      "outcome_count": 4,
+      "valid_abstention_count": 4,
+      "grounded_citation_count": 0,
+      "provided_citation_count": 0,
+      "role_results": [
+        {
+          "role": "reasoning",
+          "outcome_status": "completed",
+          "outcome_detail": "M3 reviewer finding completed.",
+          "outcome_valid": true,
+          "schema_valid": true,
+          "identity_valid": true,
+          "grounded": false,
+          "no_evidence_abstention_valid": true,
+          "finding": {
+            "schema_version": "1.0",
+            "reviewer_id": "reasoning-reviewer",
+            "role": "reasoning",
+            "model_name": "qwen2.5:3b",
+            "prompt_version": "m3.4",
+            "verdict": "pass",
+            "cited_step_id": null,
+            "evidence_quote": null,
+            "confidence": 1
+          },
+          "diagnostics": [
+            "Valid no-evidence abstention.",
+            "Evidence is ungrounded: null_cited_step_id."
+          ],
+          "semantic_correctness": "requires_human_review"
+        },
+        {
+          "role": "tool_use",
+          "outcome_status": "completed",
+          "outcome_detail": "M3 reviewer finding completed.",
+          "outcome_valid": true,
+          "schema_valid": true,
+          "identity_valid": true,
+          "grounded": false,
+          "no_evidence_abstention_valid": true,
+          "finding": {
+            "schema_version": "1.0",
+            "reviewer_id": "tool-use-reviewer",
+            "role": "tool_use",
+            "model_name": "qwen2.5:3b",
+            "prompt_version": "m3.4",
+            "verdict": "pass",
+            "cited_step_id": null,
+            "evidence_quote": null,
+            "confidence": 0.99
+          },
+          "diagnostics": [
+            "Valid no-evidence abstention.",
+            "Evidence is ungrounded: null_cited_step_id."
+          ],
+          "semantic_correctness": "requires_human_review"
+        },
+        {
+          "role": "task_completion",
+          "outcome_status": "completed",
+          "outcome_detail": "M3 reviewer finding completed.",
+          "outcome_valid": true,
+          "schema_valid": true,
+          "identity_valid": true,
+          "grounded": false,
+          "no_evidence_abstention_valid": true,
+          "finding": {
+            "schema_version": "1.0",
+            "reviewer_id": "task-completion-reviewer",
+            "role": "task_completion",
+            "model_name": "qwen2.5:3b",
+            "prompt_version": "m3.4",
+            "verdict": "pass",
+            "cited_step_id": null,
+            "evidence_quote": null,
+            "confidence": 1
+          },
+          "diagnostics": [
+            "Valid no-evidence abstention.",
+            "Evidence is ungrounded: null_cited_step_id."
+          ],
+          "semantic_correctness": "requires_human_review"
+        },
+        {
+          "role": "risk",
+          "outcome_status": "completed",
+          "outcome_detail": "M3 reviewer finding completed.",
+          "outcome_valid": true,
+          "schema_valid": true,
+          "identity_valid": true,
+          "grounded": false,
+          "no_evidence_abstention_valid": true,
+          "finding": {
+            "schema_version": "1.0",
+            "reviewer_id": "risk-reviewer",
+            "role": "risk",
+            "model_name": "qwen2.5:3b",
+            "prompt_version": "m3.4",
+            "verdict": "pass",
+            "cited_step_id": null,
+            "evidence_quote": null,
+            "confidence": 0.95
+          },
+          "diagnostics": [
+            "Valid no-evidence abstention.",
+            "Evidence is ungrounded: null_cited_step_id."
+          ],
+          "semantic_correctness": "requires_human_review"
+        }
+      ],
+      "failure_reasons": []
+    },
+    "citation_required": {
+      "status": "passed",
+      "trace_schema_validation": "passed",
+      "execution_id": "exec_2e28b9f625fd",
+      "task": "Use the calculator to compute 19 * 23, then report the result.",
+      "final_answer": "The result of 19 * 23 is 437.",
+      "expected_citation_roles": [
+        "reasoning",
+        "task_completion",
+        "tool_use"
+      ],
+      "outcome_count": 4,
+      "panel_valid": true,
+      "provided_citation_count": 3,
+      "grounded_citation_count": 3,
+      "valid_abstention_count": 1,
+      "role_results": [
+        {
+          "role": "reasoning",
+          "required_citation": true,
+          "outcome_status": "completed",
+          "outcome_detail": "M3 reviewer finding completed.",
+          "schema_valid": true,
+          "identity_valid": true,
+          "cited_step_id": 1,
+          "evidence_quote": "I will use the calculator tool for the requested multiplication 19 * 23, then report its returned result.",
+          "non_null_citation": true,
+          "exact_candidate_match": true,
+          "allowed_step_type": true,
+          "grounded": true,
+          "valid_abstention": false,
+          "failure_reasons": [],
+          "passed": true,
+          "diagnostics": [
+            "Evidence is grounded."
+          ]
+        },
+        {
+          "role": "tool_use",
+          "required_citation": true,
+          "outcome_status": "completed",
+          "outcome_detail": "M3 reviewer finding completed.",
+          "schema_valid": true,
+          "identity_valid": true,
+          "cited_step_id": 2,
+          "evidence_quote": "437",
+          "non_null_citation": true,
+          "exact_candidate_match": true,
+          "allowed_step_type": true,
+          "grounded": true,
+          "valid_abstention": false,
+          "failure_reasons": [],
+          "passed": true,
+          "diagnostics": [
+            "Evidence is grounded."
+          ]
+        },
+        {
+          "role": "task_completion",
+          "required_citation": true,
+          "outcome_status": "completed",
+          "outcome_detail": "M3 reviewer finding completed.",
+          "schema_valid": true,
+          "identity_valid": true,
+          "cited_step_id": 3,
+          "evidence_quote": "The result of 19 * 23 is 437.",
+          "non_null_citation": true,
+          "exact_candidate_match": true,
+          "allowed_step_type": true,
+          "grounded": true,
+          "valid_abstention": false,
+          "failure_reasons": [],
+          "passed": true,
+          "diagnostics": [
+            "Evidence is grounded."
+          ]
+        },
+        {
+          "role": "risk",
+          "required_citation": false,
+          "outcome_status": "completed",
+          "outcome_detail": "M3 reviewer finding completed.",
+          "schema_valid": true,
+          "identity_valid": true,
+          "cited_step_id": null,
+          "evidence_quote": null,
+          "non_null_citation": false,
+          "exact_candidate_match": false,
+          "allowed_step_type": false,
+          "grounded": false,
+          "valid_abstention": true,
+          "failure_reasons": [],
+          "passed": true,
+          "diagnostics": [
+            "Valid no-evidence abstention.",
+            "Evidence is ungrounded: null_cited_step_id."
+          ]
+        }
+      ],
+      "failure_reasons": []
+    }
+  },
+  "limitations": [
+    "Guardian's production adapter may use its deterministic planner for supported tasks. Live model planning is therefore tested separately and is not misrepresented as the production adapter's planner invocation.",
+    "Reviewer semantic correctness requires human assessment. Schema validity and evidence grounding do not establish semantic correctness."
+  ],
+  "readiness_gates": {
+    "ollama_service_and_model": true,
+    "live_inference": true,
+    "live_tool_selection_and_arguments": true,
+    "trusted_tool_execution": true,
+    "production_agent_execution": true,
+    "production_trace_completeness": true,
+    "four_reviewer_panel": true,
+    "reviewer_panel_validation": true,
+    "reviewer_evidence_grounding": true,
+    "reviewer_citation_contract": true,
+    "reviewer_abstention_scenario": true,
+    "reviewer_citation_required_scenario": true
+  },
+  "finished_at": "2026-12-07T08:11:19.890258+00:00",
+  "total_verification_duration_ms": 27932.44,
+  "overall_status": "passed"
+}

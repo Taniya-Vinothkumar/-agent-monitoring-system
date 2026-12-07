@@ -315,9 +315,39 @@ def test_null_citation_is_ungrounded_and_preserved():
         if item.role == "reasoning"
     )
     assert reasoning.schema_valid
+    assert reasoning.outcome_valid
+    assert reasoning.no_evidence_abstention_valid
     assert not reasoning.grounded
     assert reasoning.grounding.reason == "null_cited_step_id"
     assert reasoning.finding is null_citation
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {
+            "verdict": "needs_attention",
+            "cited_step_id": None,
+            "evidence_quote": None,
+        },
+        {"cited_step_id": None},
+        {"evidence_quote": None},
+    ],
+)
+def test_invalid_no_evidence_outcome_contract_is_rejected(changes):
+    outcomes = completed_outcomes()
+    finding = make_finding("reasoning", **changes)
+    outcomes[0] = outcome("reasoning", finding=finding)
+    result = validate_reviewer_panel(outcomes, EXECUTION)
+
+    reasoning = next(
+        item for item in result.role_results
+        if item.role == "reasoning"
+    )
+    assert reasoning.schema_valid
+    assert not reasoning.outcome_valid
+    assert not reasoning.no_evidence_abstention_valid
+    assert not result.valid
 
 
 def test_malformed_execution_trace():

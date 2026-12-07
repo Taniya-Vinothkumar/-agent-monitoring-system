@@ -44,6 +44,7 @@ class ReviewerRoleValidation:
     grounding: GroundingResult | None
     diagnostics: tuple[str, ...]
     duplicate: bool = False
+    no_evidence_abstention_valid: bool = False
 
     @property
     def validated_finding(self) -> dict[str, Any] | None:
@@ -218,6 +219,25 @@ def _completed_result(
         )
 
     grounding: GroundingResult | None = None
+    cited_step_id = outcome.finding.get("cited_step_id")
+    evidence_quote = outcome.finding.get("evidence_quote")
+    has_null_citation = cited_step_id is None or evidence_quote is None
+    no_evidence_abstention_valid = (
+        cited_step_id is None
+        and evidence_quote is None
+        and outcome.finding.get("verdict") == "pass"
+    )
+    citation_contract_valid = (
+        no_evidence_abstention_valid
+        if has_null_citation
+        else True
+    )
+    if has_null_citation and not no_evidence_abstention_valid:
+        diagnostics.append(
+            "No-evidence outcome requires both citation fields null and verdict pass."
+        )
+    elif no_evidence_abstention_valid:
+        diagnostics.append("Valid no-evidence abstention.")
     if schema_valid:
         try:
             grounding = validate_finding_grounding(
@@ -247,6 +267,7 @@ def _completed_result(
     outcome_valid = (
         not finding_schema_errors
         and identity_valid
+        and citation_contract_valid
         and grounding is not None
         and grounding.status != "malformed_execution"
     )
@@ -261,6 +282,7 @@ def _completed_result(
         identity_valid=identity_valid,
         grounding=grounding,
         diagnostics=tuple(diagnostics),
+        no_evidence_abstention_valid=no_evidence_abstention_valid,
     )
 
 

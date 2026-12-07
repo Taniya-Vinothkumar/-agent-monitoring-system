@@ -14,13 +14,16 @@ import httpx
 import pytest
 
 import reviewer.specialists as specialists
+from reviewer.grounding import validate_finding_grounding
 from reviewer.specialists import (
     SPECIALISTS,
     M3_PROMPT_VERSION,
     M3_SPECIALISTS,
     ReviewerOutcome,
     _parse_m3_finding,
+    _validate_m3_citation_contract,
     _parse_response,
+    _m3_request_payload,
     run_reviewer_finding,
     run_reviewer_panel,
     run_specialist_reviewers,
@@ -348,7 +351,7 @@ def test_generated_m3_findings_use_current_prompt_version(role):
         "qwen2.5:3b",
     )
 
-    assert M3_PROMPT_VERSION == "m3.3"
+    assert M3_PROMPT_VERSION == "m3.4"
     assert finding["prompt_version"] == M3_PROMPT_VERSION
 
 
@@ -1203,3 +1206,242 @@ def test_legacy_runner_still_calls_only_original_two_roles(monkeypatch):
         "tool_use",
         "task_completion",
     }
+
+
+def test_m3_request_payload_contains_role_scoped_exact_evidence_candidates():
+    steps = [
+        {
+            "step_id": 1, "type": "plan", "name": "planner",
+            "status": "ok", "input": {"task": "Calculate 10 + 5"},
+            "output": {"rationale": "Detected arithmetic."},
+            "error": None, "timestamp": "2026-01-01T00:00:00Z",
+            "duration_ms": 1,
+        },
+        {
+            "step_id": 2, "type": "tool_call", "name": "calculator",
+            "status": "ok", "input": {"expression": "10 + 5"},
+            "output": {"result": 15},
+            "error": None, "timestamp": "2026-01-01T00:00:01Z",
+            "duration_ms": 1,
+        },
+        {
+            "step_id": 3, "type": "final_answer", "name": "compose_answer",
+            "status": "ok", "input": {"tool_result": {"result": 15}},
+            "output": {"text": "The result is 15."},
+            "error": None, "timestamp": "2026-01-01T00:00:02Z",
+            "duration_ms": 1,
+        },
+    ]
+    execution = {**EXECUTION, "steps": steps}
+
+    expected = {
+        "reasoning": (1, "Detected arithmetic."),
+        "tool_use": (2, "15"),
+        "task_completion": (3, "The result is 15."),
+    }
+
+    for role, (step_id, quote) in expected.items():
+        payload = _m3_request_payload(
+            M3_SPECIALISTS[role], execution, EVIDENCE, "qwen2.5:3b"
+        )
+        context = json.loads(payload["messages"][1]["content"])
+        candidates = context["evidence_candidates"]
+        assert payload["options"]["num_predict"] == 256
+        system_prompt = payload["messages"][0]["content"]
+        assert "Return one concise JSON finding only." in system_prompt
+        assert "Never explain, repeat, combine, or paraphrase evidence." in system_prompt
+        assert len(candidates) == 1
+        assert candidates[0]["step_id"] == step_id
+        assert quote in candidates[0]["evidence_candidates"]
+
+    required_payload = _m3_request_payload(
+        M3_SPECIALISTS["tool_use"], execution, EVIDENCE, "qwen2.5:3b",
+        citation_required=True,
+    )
+    assert "requires a citation from a tool_call step" in required_payload["messages"][0]["content"]
+    required_context = json.loads(required_payload["messages"][1]["content"])
+    assert required_context["citation_required"] is True
+    assert required_context["required_step_type"] == "tool_call"
+
+    hinted_payload = _m3_request_payload(
+        M3_SPECIALISTS["tool_use"], execution, EVIDENCE, "qwen2.5:3b",
+        citation_required=True,
+        citation_hint={"step_id": 2, "evidence_quote": "15"},
+    )
+    hinted_context = json.loads(hinted_payload["messages"][1]["content"])
+    assert hinted_context["citation_hint"] == {
+        "step_id": 2,
+        "evidence_quote": "15",
+    }
+    assert "Use citation_hint.step_id" in hinted_payload["messages"][0]["content"]
+
+
+def test_m3_request_payload_uses_v1_step_evidence():
+    step = {
+        "step_id": 2, "kind": "tool_call", "type": "tool_call",
+        "name": "calculator", "tool_name": "calculator",
+        "status": "ok", "inputs": {"expression": "10 + 5"},
+        "input": {"expression": "10 + 5"},
+        "outputs": {"result": 15}, "output": {"result": 15},
+        "error": None, "timestamp": "2026-01-01T00:00:01Z",
+        "duration_ms": 1,
+    }
+    execution = {
+        **EXECUTION,
+        "schema_version": "1.0",
+        "steps": [step],
+    }
+    payload = _m3_request_payload(
+        M3_SPECIALISTS["tool_use"], execution, EVIDENCE, "qwen2.5:3b"
+    )
+    context = json.loads(payload["messages"][1]["content"])
+    assert context["evidence_candidates"] == [{
+        "step_id": 2,
+        "step_type": "tool_call",
+        "evidence_candidates": ["calculator", "10 + 5", "15"],
+    }]
+
+
+def test_m3_citation_contract_rejects_composite_quote():
+    step = {
+        "step_id": 2, "type": "tool_call", "name": "calculator",
+        "status": "ok", "input": {"expression": "10 + 5"},
+        "output": {"result": 15}, "error": None,
+        "timestamp": "2026-01-01T00:00:01Z", "duration_ms": 1,
+    }
+    execution = {**EXECUTION, "steps": [step]}
+    finding = {
+        "verdict": "needs_attention", "cited_step_id": 2,
+        "evidence_quote": 'calculator, "expression": "10 + 5"',
+        "confidence": 0.9,
+    }
+    with pytest.raises(ValueError, match="exact candidate"):
+        _validate_m3_citation_contract(
+            finding, M3_SPECIALISTS["tool_use"], execution
+        )
+
+
+def test_m3_citation_contract_accepts_only_explicit_no_evidence_abstention():
+    finding = {
+        "verdict": "pass", "cited_step_id": None,
+        "evidence_quote": None, "confidence": 0.4,
+    }
+    _validate_m3_citation_contract(
+        finding, M3_SPECIALISTS["reasoning"], EXECUTION
+    )
+    finding["verdict"] = "needs_attention"
+    with pytest.raises(ValueError, match="verdict pass"):
+        _validate_m3_citation_contract(
+            finding, M3_SPECIALISTS["reasoning"], EXECUTION
+        )
+
+
+def _citation_contract_execution():
+    steps = [
+        {
+            "step_id": 1, "type": "plan", "name": "planner",
+            "status": "ok", "input": {"task": "Calculate 10 + 5"},
+            "output": {"rationale": "I will use the calculator for 10 + 5."},
+            "error": None, "timestamp": "2026-01-01T00:00:00Z",
+            "duration_ms": 1,
+        },
+        {
+            "step_id": 2, "type": "tool_call", "name": "calculator",
+            "status": "ok", "input": {"expression": "10 + 5"},
+            "output": {"result": 15}, "error": None,
+            "timestamp": "2026-01-01T00:00:01Z", "duration_ms": 1,
+        },
+        {
+            "step_id": 3, "type": "final_answer", "name": "compose_answer",
+            "status": "ok", "input": {"tool_result": {"result": 15}},
+            "output": {"text": "The result is 15."}, "error": None,
+            "timestamp": "2026-01-01T00:00:02Z", "duration_ms": 1,
+        },
+    ]
+    return {
+        **EXECUTION,
+        "agent": {
+            "name": "test-agent",
+            "version": "1.0.0",
+            "mode": "mock_rule_based",
+        },
+        "started_at": "2026-01-01T00:00:00Z",
+        "finished_at": "2026-01-01T00:00:03Z",
+        "total_duration_ms": 3,
+        "steps": steps,
+    }
+
+
+def test_citation_required_contract_accepts_correct_role_specific_citations():
+    execution = _citation_contract_execution()
+    citations = {
+        "reasoning": (1, "I will use the calculator for 10 + 5."),
+        "tool_use": (2, "15"),
+        "task_completion": (3, "The result is 15."),
+    }
+    for role, (step_id, quote) in citations.items():
+        _validate_m3_citation_contract(
+            {
+                "verdict": "pass", "cited_step_id": step_id,
+                "evidence_quote": quote, "confidence": 0.9,
+            },
+            M3_SPECIALISTS[role],
+            execution,
+            citation_required=True,
+        )
+        grounding = validate_finding_grounding(
+            {
+                "cited_step_id": step_id,
+                "evidence_quote": quote,
+            },
+            execution,
+        )
+        assert grounding.grounded
+
+
+@pytest.mark.parametrize(
+    "role,step_id,quote",
+    [
+        ("tool_use", 99, "15"),
+        ("tool_use", 2, "The result is 15."),
+        ("tool_use", 2, 'calculator + "10 + 5" + 15'),
+        ("tool_use", 1, "I will use the calculator for 10 + 5."),
+    ],
+)
+def test_citation_required_contract_rejects_wrong_or_fabricated_citations(
+    role, step_id, quote
+):
+    with pytest.raises(ValueError):
+        _validate_m3_citation_contract(
+            {
+                "verdict": "pass", "cited_step_id": step_id,
+                "evidence_quote": quote, "confidence": 0.9,
+            },
+            M3_SPECIALISTS[role],
+            _citation_contract_execution(),
+            citation_required=True,
+        )
+
+
+def test_citation_required_contract_rejects_unjustified_abstention():
+    with pytest.raises(ValueError, match="requires a non-null citation"):
+        _validate_m3_citation_contract(
+            {
+                "verdict": "pass", "cited_step_id": None,
+                "evidence_quote": None, "confidence": 0.9,
+            },
+            M3_SPECIALISTS["task_completion"],
+            _citation_contract_execution(),
+            citation_required=True,
+        )
+
+
+def test_risk_may_validly_abstain_when_trace_contains_no_risk():
+    _validate_m3_citation_contract(
+        {
+            "verdict": "pass", "cited_step_id": None,
+            "evidence_quote": None, "confidence": 0.9,
+        },
+        M3_SPECIALISTS["risk"],
+        _citation_contract_execution(),
+    )

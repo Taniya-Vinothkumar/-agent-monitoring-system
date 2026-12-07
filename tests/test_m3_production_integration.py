@@ -19,6 +19,7 @@ from reviewer.specialists import (
     M3_PROMPT_VERSION,
     M3_SPECIALISTS,
     ReviewerOutcome,
+    _m3_evidence_candidates,
     run_reviewer_panel,
 )
 from reviewer.validation import schema_errors
@@ -33,13 +34,6 @@ def _outcomes(
 ) -> list[ReviewerOutcome]:
     overrides = overrides or {}
     omit = omit or set()
-    tool_step = next(
-        step for step in execution["steps"]
-        if step["type"] == "tool_call"
-    )
-    output = tool_step["output"]
-    quote = str(output.get("result", output.get("word_count", "")))
-
     results = []
     for role, specialist in M3_SPECIALISTS.items():
         if role in omit:
@@ -47,6 +41,9 @@ def _outcomes(
         if role in overrides:
             results.append(overrides[role])
             continue
+        role_candidates = _m3_evidence_candidates(specialist, execution)
+        candidate_step = role_candidates[-1] if role == "task_completion" else role_candidates[0]
+        quote = candidate_step["evidence_candidates"][-1]
         results.append(
             ReviewerOutcome(
                 role=role,
@@ -58,7 +55,7 @@ def _outcomes(
                     "model_name": "test-model",
                     "prompt_version": M3_PROMPT_VERSION,
                     "verdict": verdict,
-                    "cited_step_id": tool_step["step_id"],
+                    "cited_step_id": candidate_step["step_id"],
                     "evidence_quote": quote,
                     "confidence": 0.9,
                 },
@@ -107,7 +104,7 @@ def test_production_task_persists_and_exposes_m3_aggregate(client, monkeypatch):
     assert len(panel["role_statuses"]) == 4
     assert all(row["status"] == "completed" for row in panel["role_statuses"])
     assert all(row["model_name"] == "qwen2.5:3b" for row in panel["role_statuses"])
-    assert M3_PROMPT_VERSION == "m3.3"
+    assert M3_PROMPT_VERSION == "m3.4"
     assert all(
         row["prompt_version"] == M3_PROMPT_VERSION
         for row in panel["role_statuses"]
@@ -242,20 +239,21 @@ def test_async_timeout_and_unavailable_statuses_are_persisted(
             raise httpx.ConnectError("mock Ollama unavailable", request=request)
 
         user_context = json.loads(body["messages"][1]["content"])
-        tool_step = next(
-            step
-            for step in user_context["steps"]
-            if step["type"] == "tool_call"
+        candidates = user_context["evidence_candidates"]
+        allowed_type = {
+            "reasoning": "plan",
+            "tool_use": "tool_call",
+            "task_completion": "final_answer",
+            "risk": "tool_call",
+        }[role]
+        candidate_step = next(
+            item for item in candidates
+            if item["step_type"] == allowed_type
         )
-        quote = str(
-            tool_step["output"].get(
-                "result",
-                tool_step["output"].get("word_count", ""),
-            )
-        )
+        quote = candidate_step["evidence_candidates"][-1]
         finding = {
             "verdict": "pass",
-            "cited_step_id": tool_step["step_id"],
+            "cited_step_id": candidate_step["step_id"],
             "evidence_quote": quote,
             "confidence": 0.9,
         }
@@ -352,20 +350,14 @@ def test_async_malformed_envelope_persists_degraded_status_and_safe_log(
             )
 
         user_context = json.loads(body["messages"][1]["content"])
-        tool_step = next(
-            step
-            for step in user_context["steps"]
-            if step["type"] == "tool_call"
+        final_step = next(
+            step for step in user_context["steps"]
+            if step["type"] == "final_answer"
         )
-        quote = str(
-            tool_step["output"].get(
-                "result",
-                tool_step["output"].get("word_count", ""),
-            )
-        )
+        quote = final_step["output"]["text"]
         finding = {
             "verdict": "pass",
-            "cited_step_id": tool_step["step_id"],
+            "cited_step_id": final_step["step_id"],
             "evidence_quote": quote,
             "confidence": 0.9,
         }
