@@ -1,0 +1,44 @@
+{
+  "milestone": "M8.2",
+  "report_date": "2026-12-08",
+  "status": "ready_for_project_lead_acceptance",
+  "regression": {
+    "tasks": 48,
+    "baseline_executions": 48,
+    "candidate_executions": 48,
+    "distinct_executions": 96,
+    "improvements": 45,
+    "regressions": 0,
+    "all_acceptance_checks_passed": true,
+    "evidence_file": "m8_2_regression_comparison_evidence_final2.json",
+    "evidence_sha256": "b975ba90e85fc6f81c74ff4917800d8153804343e07cf9f7d77e92e3d56aebbe",
+    "database": "m8_2_regression_comparison_final2.sqlite"
+  },
+  "development_comparison": {
+    "evidence_file": "m8_2_m6_comparison_evidence_run2.json",
+    "baseline_passed": 3,
+    "candidate_passed": 4,
+    "improvements": 5,
+    "regressions": 0
+  },
+  "validation_audit": {
+    "evidence_file": "m8_2_m6_validation_audit_run2.json",
+    "structural_validation": "passed",
+    "dataset_integrity_validation": "passed",
+    "execution_association_validation": "passed",
+    "configuration_provenance_validation": "passed",
+    "held_out_validation": "blocked",
+    "held_out_performance_evaluated": false
+  },
+  "safety_and_scope": {
+    "patch_status": "untrusted_candidate",
+    "activation": false,
+    "rollout": false,
+    "human_approval": "pending_project_lead",
+    "production_configuration_changed": false,
+    "benchmark_advisory_m3_and_specialist_reviewers": "skipped",
+    "deterministic_review_and_oracle": "executed",
+    "original_e001_fault": "controlled_reconstruction_from_persisted_provenance",
+    "held_out_performance_claimed": false
+  }
+}

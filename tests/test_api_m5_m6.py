@@ -215,6 +215,7 @@ def test_m5_generate_and_apply_with_persisted_m2_evidence(client, monkeypatch):
         model,
         timeout_seconds,
         overall_timeout_seconds,
+        verification_context=None,
     ):
         del evidence, base_url, model, timeout_seconds, overall_timeout_seconds
         steps = execution["steps"]

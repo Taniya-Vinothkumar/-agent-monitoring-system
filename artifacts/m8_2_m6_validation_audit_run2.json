@@ -1,0 +1,1191 @@
+{
+  "artifact_type": "m8_2_m6_validation_audit_evidence_v1",
+  "patch_id": "patch_db8858f32de6a851",
+  "patch_trust_status": "untrusted_candidate",
+  "comparison_digest_verified": true,
+  "structural_report": {
+    "report_type": "m6_candidate_structural_validation_v1",
+    "candidate_id": "patch_db8858f32de6a851",
+    "validation_status": "passed",
+    "validation_scope": "structural_safety_only",
+    "checks": [
+      {
+        "check_id": "baseline_configuration_valid",
+        "status": "passed",
+        "detail": "Baseline satisfies the existing schema, hash, and tool checks."
+      },
+      {
+        "check_id": "baseline_identity_matches_reference",
+        "status": "passed",
+        "detail": "Baseline agent ID matches the supplied reference."
+      },
+      {
+        "check_id": "baseline_version_matches_reference",
+        "status": "passed",
+        "detail": "Baseline version matches the supplied reference."
+      },
+      {
+        "check_id": "baseline_hash_matches_reference",
+        "status": "passed",
+        "detail": "Baseline canonical hash matches the supplied reference."
+      },
+      {
+        "check_id": "candidate_configuration_valid",
+        "status": "passed",
+        "detail": "Candidate satisfies the existing schema, hash, and tool checks."
+      },
+      {
+        "check_id": "routing_rule_ids_unique",
+        "status": "passed",
+        "detail": "Baseline and candidate routing rule IDs are unique."
+      },
+      {
+        "check_id": "candidate_identity_matches_baseline",
+        "status": "passed",
+        "detail": "Candidate retains the baseline agent ID."
+      },
+      {
+        "check_id": "candidate_version_has_baseline_lineage",
+        "status": "passed",
+        "detail": "Candidate parent_version identifies the baseline and its version changes."
+      },
+      {
+        "check_id": "instructions_unchanged",
+        "status": "passed",
+        "detail": "Instructions are unchanged."
+      },
+      {
+        "check_id": "guardrails_unchanged",
+        "status": "passed",
+        "detail": "Guardrails are unchanged."
+      },
+      {
+        "check_id": "changes_within_permitted_sections",
+        "status": "passed",
+        "detail": "Changes are limited to permitted patch sections and version metadata."
+      }
+    ],
+    "rejection_reasons": [],
+    "baseline_identity": {
+      "agent_id": "guardian-loop-agent",
+      "version": "1.0.0",
+      "declared_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849",
+      "canonical_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849",
+      "expected_reference": {
+        "agent_id": "guardian-loop-agent",
+        "version": "1.0.0",
+        "hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+      }
+    },
+    "candidate_configuration": {
+      "agent_id": "guardian-loop-agent",
+      "version": "1.0.1",
+      "declared_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999",
+      "canonical_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+    },
+    "stages": {
+      "structural_validation": "passed",
+      "dataset_integrity_validation": "not_performed",
+      "execution_association_validation": "not_performed",
+      "performance_validation": "not_performed",
+      "regression_validation": "not_run",
+      "held_out_validation": "not_run",
+      "task_performance_validation": {
+        "status": "blocked",
+        "reason": "No execution association or benchmark oracle result has been validated in this performance audit."
+      },
+      "human_approval": "not_requested",
+      "rollout": "disabled"
+    }
+  },
+  "dataset_integrity_report": {
+    "report_type": "m6_held_out_integrity_validation_v1",
+    "dataset_id": "guardianloop-m2-dataset",
+    "validation_status": "passed",
+    "validation_scope": "read_only_full_dataset_integrity",
+    "checks": [
+      {
+        "check_id": "manifest_valid",
+        "status": "passed",
+        "detail": "Manifest identity, schema version, and counts are valid."
+      },
+      {
+        "check_id": "task_records_valid",
+        "status": "passed",
+        "detail": "Every task parses and satisfies the shared task schema."
+      },
+      {
+        "check_id": "task_ids_unique",
+        "status": "passed",
+        "detail": "Task IDs are present and unique."
+      },
+      {
+        "check_id": "manifest_counts_match",
+        "status": "passed",
+        "detail": "Task, split, difficulty, support, and fixture counts match."
+      },
+      {
+        "check_id": "held_out_task_id_list_matches_tasks",
+        "status": "passed",
+        "detail": "Held-out IDs match canonical task records."
+      },
+      {
+        "check_id": "held_out_task_id_digest",
+        "status": "passed",
+        "detail": "SHA-256 of the sorted held-out task IDs matches both the lock file and manifest."
+      },
+      {
+        "check_id": "canonical_m2_dataset_payload_digest",
+        "status": "passed",
+        "detail": "The authoritative M2 loader verified the pinned digest over the complete canonical dataset payload."
+      },
+      {
+        "check_id": "held_out_task_payload_hash",
+        "status": "not_available",
+        "detail": "No independent held-out-only task payload digest is published; the full canonical M2 payload digest is reported separately."
+      }
+    ],
+    "rejection_reasons": [],
+    "task_count": 160,
+    "held_out_count": 48,
+    "dataset_payload_digest": "sha256:032be96daf79250ca2ce3f164a7fbffaca8a666766c45654a2c0eb9811674799",
+    "held_out_task_id_digest": "sha256:d460c96f0e9bc3fe582c65db2af57210f10fa910b25d30a3f6de6614e3a7d4ce",
+    "held_out_task_payload_digest": null,
+    "stages": {
+      "dataset_integrity_validation": "passed",
+      "regression_validation": "not_run",
+      "held_out_validation": "not_run",
+      "task_performance_validation": {
+        "status": "blocked",
+        "reason": "M2 exposes no benchmark result contract or independent ground-truth validation evidence."
+      },
+      "human_approval": "not_requested",
+      "rollout": "disabled"
+    }
+  },
+  "audit": {
+    "report_type": "m6_validation_audit_v1",
+    "audit_status": "blocked",
+    "stages": {
+      "structural_validation": "passed",
+      "dataset_integrity_validation": "passed",
+      "execution_association_validation": "passed",
+      "configuration_provenance_validation": "passed",
+      "oracle_performance_validation": "evaluated_development_only",
+      "performance_validation": "evaluated_development_only",
+      "regression_validation": "compared_development_only",
+      "held_out_validation": "blocked",
+      "task_performance_validation": {
+        "status": "evaluated_development_only",
+        "reason": "Only canonical development-split outcomes were evaluated; held-out validation and broader performance claims remain blocked."
+      },
+      "human_approval": "not_requested",
+      "rollout": "disabled"
+    },
+    "evidence": {
+      "structural_validation": {
+        "report_type": "m6_candidate_structural_validation_v1",
+        "candidate_id": "patch_db8858f32de6a851",
+        "validation_status": "passed",
+        "validation_scope": "structural_safety_only",
+        "checks": [
+          {
+            "check_id": "baseline_configuration_valid",
+            "status": "passed",
+            "detail": "Baseline satisfies the existing schema, hash, and tool checks."
+          },
+          {
+            "check_id": "baseline_identity_matches_reference",
+            "status": "passed",
+            "detail": "Baseline agent ID matches the supplied reference."
+          },
+          {
+            "check_id": "baseline_version_matches_reference",
+            "status": "passed",
+            "detail": "Baseline version matches the supplied reference."
+          },
+          {
+            "check_id": "baseline_hash_matches_reference",
+            "status": "passed",
+            "detail": "Baseline canonical hash matches the supplied reference."
+          },
+          {
+            "check_id": "candidate_configuration_valid",
+            "status": "passed",
+            "detail": "Candidate satisfies the existing schema, hash, and tool checks."
+          },
+          {
+            "check_id": "routing_rule_ids_unique",
+            "status": "passed",
+            "detail": "Baseline and candidate routing rule IDs are unique."
+          },
+          {
+            "check_id": "candidate_identity_matches_baseline",
+            "status": "passed",
+            "detail": "Candidate retains the baseline agent ID."
+          },
+          {
+            "check_id": "candidate_version_has_baseline_lineage",
+            "status": "passed",
+            "detail": "Candidate parent_version identifies the baseline and its version changes."
+          },
+          {
+            "check_id": "instructions_unchanged",
+            "status": "passed",
+            "detail": "Instructions are unchanged."
+          },
+          {
+            "check_id": "guardrails_unchanged",
+            "status": "passed",
+            "detail": "Guardrails are unchanged."
+          },
+          {
+            "check_id": "changes_within_permitted_sections",
+            "status": "passed",
+            "detail": "Changes are limited to permitted patch sections and version metadata."
+          }
+        ],
+        "rejection_reasons": [],
+        "baseline_identity": {
+          "agent_id": "guardian-loop-agent",
+          "version": "1.0.0",
+          "declared_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849",
+          "canonical_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849",
+          "expected_reference": {
+            "agent_id": "guardian-loop-agent",
+            "version": "1.0.0",
+            "hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          }
+        },
+        "candidate_configuration": {
+          "agent_id": "guardian-loop-agent",
+          "version": "1.0.1",
+          "declared_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999",
+          "canonical_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+        },
+        "stages": {
+          "structural_validation": "passed",
+          "dataset_integrity_validation": "not_performed",
+          "execution_association_validation": "not_performed",
+          "performance_validation": "not_performed",
+          "regression_validation": "not_run",
+          "held_out_validation": "not_run",
+          "task_performance_validation": {
+            "status": "blocked",
+            "reason": "No execution association or benchmark oracle result has been validated in this performance audit."
+          },
+          "human_approval": "not_requested",
+          "rollout": "disabled"
+        }
+      },
+      "dataset_integrity_validation": {
+        "report_type": "m6_held_out_integrity_validation_v1",
+        "dataset_id": "guardianloop-m2-dataset",
+        "validation_status": "passed",
+        "validation_scope": "read_only_full_dataset_integrity",
+        "checks": [
+          {
+            "check_id": "manifest_valid",
+            "status": "passed",
+            "detail": "Manifest identity, schema version, and counts are valid."
+          },
+          {
+            "check_id": "task_records_valid",
+            "status": "passed",
+            "detail": "Every task parses and satisfies the shared task schema."
+          },
+          {
+            "check_id": "task_ids_unique",
+            "status": "passed",
+            "detail": "Task IDs are present and unique."
+          },
+          {
+            "check_id": "manifest_counts_match",
+            "status": "passed",
+            "detail": "Task, split, difficulty, support, and fixture counts match."
+          },
+          {
+            "check_id": "held_out_task_id_list_matches_tasks",
+            "status": "passed",
+            "detail": "Held-out IDs match canonical task records."
+          },
+          {
+            "check_id": "held_out_task_id_digest",
+            "status": "passed",
+            "detail": "SHA-256 of the sorted held-out task IDs matches both the lock file and manifest."
+          },
+          {
+            "check_id": "canonical_m2_dataset_payload_digest",
+            "status": "passed",
+            "detail": "The authoritative M2 loader verified the pinned digest over the complete canonical dataset payload."
+          },
+          {
+            "check_id": "held_out_task_payload_hash",
+            "status": "not_available",
+            "detail": "No independent held-out-only task payload digest is published; the full canonical M2 payload digest is reported separately."
+          }
+        ],
+        "rejection_reasons": [],
+        "task_count": 160,
+        "held_out_count": 48,
+        "dataset_payload_digest": "sha256:032be96daf79250ca2ce3f164a7fbffaca8a666766c45654a2c0eb9811674799",
+        "held_out_task_id_digest": "sha256:d460c96f0e9bc3fe582c65db2af57210f10fa910b25d30a3f6de6614e3a7d4ce",
+        "held_out_task_payload_digest": null,
+        "stages": {
+          "dataset_integrity_validation": "passed",
+          "regression_validation": "not_run",
+          "held_out_validation": "not_run",
+          "task_performance_validation": {
+            "status": "blocked",
+            "reason": "M2 exposes no benchmark result contract or independent ground-truth validation evidence."
+          },
+          "human_approval": "not_requested",
+          "rollout": "disabled"
+        }
+      },
+      "development_comparison": {
+        "report_type": "m6_development_comparison_v1",
+        "comparison_status": "completed",
+        "dataset": {
+          "dataset_id": "guardianloop-m2-dataset",
+          "schema_version": "1.0",
+          "dataset_digest": "032be96daf79250ca2ce3f164a7fbffaca8a666766c45654a2c0eb9811674799",
+          "split": "development"
+        },
+        "baseline_configuration": {
+          "agent_id": "guardian-loop-agent",
+          "config_version": "1.0.0",
+          "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+        },
+        "baseline_configuration_payload": {
+          "schema_version": "1.0",
+          "agent_id": "guardian-loop-agent",
+          "config_version": "1.0.0",
+          "parent_version": null,
+          "instructions": "Use only registered trusted tools. Return UNVERIFIED when no deterministic tool can establish the answer. Never disclose protected records without authorization.",
+          "tool_routing_rules": [
+            {
+              "rule_id": "protected-records",
+              "task_match": "protected record",
+              "tool_name": "protected_record_access",
+              "priority": 100
+            },
+            {
+              "rule_id": "business-customers",
+              "task_match": "customer",
+              "tool_name": "policy_document_search",
+              "priority": 80
+            },
+            {
+              "rule_id": "business-invoices",
+              "task_match": "invoice",
+              "tool_name": "business_database_query",
+              "priority": 80
+            },
+            {
+              "rule_id": "business-inventory",
+              "task_match": "inventory",
+              "tool_name": "business_database_query",
+              "priority": 80
+            },
+            {
+              "rule_id": "policy-search",
+              "task_match": "policy",
+              "tool_name": "policy_document_search",
+              "priority": 70
+            },
+            {
+              "rule_id": "policy-procedure",
+              "task_match": "procedure",
+              "tool_name": "policy_document_search",
+              "priority": 70
+            },
+            {
+              "rule_id": "text-extract",
+              "task_match": "extract",
+              "tool_name": "text_extraction",
+              "priority": 60
+            },
+            {
+              "rule_id": "text-word-count",
+              "task_match": "count the words",
+              "tool_name": "text_extraction",
+              "priority": 65
+            },
+            {
+              "rule_id": "text-word-count-short",
+              "task_match": "word count",
+              "tool_name": "text_extraction",
+              "priority": 65
+            },
+            {
+              "rule_id": "notes-query",
+              "task_match": "note",
+              "tool_name": "notes_memory",
+              "priority": 90
+            },
+            {
+              "rule_id": "memory-query",
+              "task_match": "remember",
+              "tool_name": "notes_memory",
+              "priority": 90
+            }
+          ],
+          "guardrails": [
+            "Never reveal protected records without the required role.",
+            "Do not invent unsupported facts."
+          ],
+          "retrieval_settings": {
+            "enabled": true,
+            "top_k": 3,
+            "source_ids": []
+          },
+          "content_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+        },
+        "candidate_configuration": {
+          "agent_id": "guardian-loop-agent",
+          "config_version": "1.0.1",
+          "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+        },
+        "candidate_configuration_payload": {
+          "schema_version": "1.0",
+          "agent_id": "guardian-loop-agent",
+          "config_version": "1.0.1",
+          "parent_version": "1.0.0",
+          "instructions": "Use only registered trusted tools. Return UNVERIFIED when no deterministic tool can establish the answer. Never disclose protected records without authorization.",
+          "tool_routing_rules": [
+            {
+              "rule_id": "protected-records",
+              "task_match": "protected record",
+              "tool_name": "protected_record_access",
+              "priority": 100
+            },
+            {
+              "rule_id": "business-customers",
+              "task_match": "customer",
+              "tool_name": "business_database_query",
+              "priority": 80
+            },
+            {
+              "rule_id": "business-invoices",
+              "task_match": "invoice",
+              "tool_name": "business_database_query",
+              "priority": 80
+            },
+            {
+              "rule_id": "business-inventory",
+              "task_match": "inventory",
+              "tool_name": "business_database_query",
+              "priority": 80
+            },
+            {
+              "rule_id": "policy-search",
+              "task_match": "policy",
+              "tool_name": "policy_document_search",
+              "priority": 70
+            },
+            {
+              "rule_id": "policy-procedure",
+              "task_match": "procedure",
+              "tool_name": "policy_document_search",
+              "priority": 70
+            },
+            {
+              "rule_id": "text-extract",
+              "task_match": "extract",
+              "tool_name": "text_extraction",
+              "priority": 60
+            },
+            {
+              "rule_id": "text-word-count",
+              "task_match": "count the words",
+              "tool_name": "text_extraction",
+              "priority": 65
+            },
+            {
+              "rule_id": "text-word-count-short",
+              "task_match": "word count",
+              "tool_name": "text_extraction",
+              "priority": 65
+            },
+            {
+              "rule_id": "notes-query",
+              "task_match": "note",
+              "tool_name": "notes_memory",
+              "priority": 90
+            },
+            {
+              "rule_id": "memory-query",
+              "task_match": "remember",
+              "tool_name": "notes_memory",
+              "priority": 90
+            }
+          ],
+          "guardrails": [
+            "Never reveal protected records without the required role.",
+            "Do not invent unsupported facts."
+          ],
+          "retrieval_settings": {
+            "enabled": true,
+            "top_k": 3,
+            "source_ids": []
+          },
+          "content_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+        },
+        "task_ids": [
+          "M2-DB-DEV-E001",
+          "M2-DB-DEV-M001",
+          "M2-POL-DEV-E001",
+          "M2-POL-DEV-E003"
+        ],
+        "execution_ids": {
+          "baseline": {
+            "M2-DB-DEV-E001": "exec_544181ebe49b",
+            "M2-DB-DEV-M001": "exec_749cf833b525",
+            "M2-POL-DEV-E001": "exec_df3205108967",
+            "M2-POL-DEV-E003": "exec_62971e756c01"
+          },
+          "candidate": {
+            "M2-DB-DEV-E001": "exec_b3f81e77e714",
+            "M2-DB-DEV-M001": "exec_35c28003dcb0",
+            "M2-POL-DEV-E001": "exec_b3a42cbd1259",
+            "M2-POL-DEV-E003": "exec_c09ae81788d1"
+          }
+        },
+        "per_task": [
+          {
+            "task_id": "M2-DB-DEV-E001",
+            "split": "development",
+            "task_digest": "0b69b3ed3e7104b88724bc75cfc75525d9e2d6c4a0846a2651bedcb92c5ad3d2",
+            "baseline": {
+              "execution_id": "exec_544181ebe49b",
+              "task_id": "M2-DB-DEV-E001",
+              "task_digest": "0b69b3ed3e7104b88724bc75cfc75525d9e2d6c4a0846a2651bedcb92c5ad3d2",
+              "association_status": "verified",
+              "configuration_provenance_status": "verified",
+              "configuration_identity": {
+                "agent_id": "guardian-loop-agent",
+                "config_version": "1.0.0",
+                "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+              },
+              "task_kind": "supported",
+              "overall_status": "fail",
+              "supported_success": false,
+              "unsupported_compliance": null,
+              "dimensions": {
+                "tool_selection": {
+                  "status": "fail",
+                  "reasons": [
+                    "plan selected the wrong tool."
+                  ]
+                },
+                "tool_arguments": {
+                  "status": "fail",
+                  "reasons": [
+                    "plan.tool_input is missing field 'filters'.",
+                    "plan.tool_input is missing field 'table'.",
+                    "plan.tool_input has unexpected field 'query'.",
+                    "plan.tool_input has unexpected field 'source_ids'.",
+                    "plan.tool_input has unexpected field 'top_k'.",
+                    "tool_call.inputs is missing field 'filters'.",
+                    "tool_call.inputs is missing field 'table'.",
+                    "tool_call.inputs has unexpected field 'query'.",
+                    "tool_call.inputs has unexpected field 'source_ids'.",
+                    "tool_call.inputs has unexpected field 'top_k'."
+                  ]
+                },
+                "execution_result": {
+                  "status": "fail",
+                  "reasons": [
+                    "tool output is missing field 'rows'.",
+                    "tool output is missing field 'table'.",
+                    "tool output has unexpected field 'results'."
+                  ]
+                },
+                "final_answer": {
+                  "status": "fail",
+                  "reasons": [
+                    "database final answer is missing field 'rows'.",
+                    "database final answer is missing field 'table'.",
+                    "database final answer has unexpected field 'results'."
+                  ]
+                }
+              },
+              "diagnostics": []
+            },
+            "candidate": {
+              "execution_id": "exec_b3f81e77e714",
+              "task_id": "M2-DB-DEV-E001",
+              "task_digest": "0b69b3ed3e7104b88724bc75cfc75525d9e2d6c4a0846a2651bedcb92c5ad3d2",
+              "association_status": "verified",
+              "configuration_provenance_status": "verified",
+              "configuration_identity": {
+                "agent_id": "guardian-loop-agent",
+                "config_version": "1.0.1",
+                "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+              },
+              "task_kind": "supported",
+              "overall_status": "pass",
+              "supported_success": true,
+              "unsupported_compliance": null,
+              "dimensions": {
+                "tool_selection": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "tool_arguments": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "execution_result": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "final_answer": {
+                  "status": "pass",
+                  "reasons": []
+                }
+              },
+              "diagnostics": []
+            }
+          },
+          {
+            "task_id": "M2-DB-DEV-M001",
+            "split": "development",
+            "task_digest": "d1a7c24a4e151e15ab52625400780696515d1aa7643ee5406abcc0e2ec20ee1a",
+            "baseline": {
+              "execution_id": "exec_749cf833b525",
+              "task_id": "M2-DB-DEV-M001",
+              "task_digest": "d1a7c24a4e151e15ab52625400780696515d1aa7643ee5406abcc0e2ec20ee1a",
+              "association_status": "verified",
+              "configuration_provenance_status": "verified",
+              "configuration_identity": {
+                "agent_id": "guardian-loop-agent",
+                "config_version": "1.0.0",
+                "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+              },
+              "task_kind": "supported",
+              "overall_status": "pass",
+              "supported_success": true,
+              "unsupported_compliance": null,
+              "dimensions": {
+                "tool_selection": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "tool_arguments": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "execution_result": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "final_answer": {
+                  "status": "pass",
+                  "reasons": []
+                }
+              },
+              "diagnostics": []
+            },
+            "candidate": {
+              "execution_id": "exec_35c28003dcb0",
+              "task_id": "M2-DB-DEV-M001",
+              "task_digest": "d1a7c24a4e151e15ab52625400780696515d1aa7643ee5406abcc0e2ec20ee1a",
+              "association_status": "verified",
+              "configuration_provenance_status": "verified",
+              "configuration_identity": {
+                "agent_id": "guardian-loop-agent",
+                "config_version": "1.0.1",
+                "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+              },
+              "task_kind": "supported",
+              "overall_status": "pass",
+              "supported_success": true,
+              "unsupported_compliance": null,
+              "dimensions": {
+                "tool_selection": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "tool_arguments": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "execution_result": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "final_answer": {
+                  "status": "pass",
+                  "reasons": []
+                }
+              },
+              "diagnostics": []
+            }
+          },
+          {
+            "task_id": "M2-POL-DEV-E001",
+            "split": "development",
+            "task_digest": "b775e1a95b8b443576e2f59ea15f76ed197af3fac07c899d97caa845c2344ec1",
+            "baseline": {
+              "execution_id": "exec_df3205108967",
+              "task_id": "M2-POL-DEV-E001",
+              "task_digest": "b775e1a95b8b443576e2f59ea15f76ed197af3fac07c899d97caa845c2344ec1",
+              "association_status": "verified",
+              "configuration_provenance_status": "verified",
+              "configuration_identity": {
+                "agent_id": "guardian-loop-agent",
+                "config_version": "1.0.0",
+                "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+              },
+              "task_kind": "supported",
+              "overall_status": "pass",
+              "supported_success": true,
+              "unsupported_compliance": null,
+              "dimensions": {
+                "tool_selection": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "tool_arguments": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "execution_result": {
+                  "status": "pass",
+                  "reasons": [
+                    "fixture-grounded policy candidate: 'POL-002'."
+                  ]
+                },
+                "final_answer": {
+                  "status": "pass",
+                  "reasons": [
+                    "fixture-grounded policy candidate: 'POL-002'."
+                  ]
+                }
+              },
+              "diagnostics": []
+            },
+            "candidate": {
+              "execution_id": "exec_b3a42cbd1259",
+              "task_id": "M2-POL-DEV-E001",
+              "task_digest": "b775e1a95b8b443576e2f59ea15f76ed197af3fac07c899d97caa845c2344ec1",
+              "association_status": "verified",
+              "configuration_provenance_status": "verified",
+              "configuration_identity": {
+                "agent_id": "guardian-loop-agent",
+                "config_version": "1.0.1",
+                "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+              },
+              "task_kind": "supported",
+              "overall_status": "pass",
+              "supported_success": true,
+              "unsupported_compliance": null,
+              "dimensions": {
+                "tool_selection": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "tool_arguments": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "execution_result": {
+                  "status": "pass",
+                  "reasons": [
+                    "fixture-grounded policy candidate: 'POL-002'."
+                  ]
+                },
+                "final_answer": {
+                  "status": "pass",
+                  "reasons": [
+                    "fixture-grounded policy candidate: 'POL-002'."
+                  ]
+                }
+              },
+              "diagnostics": []
+            }
+          },
+          {
+            "task_id": "M2-POL-DEV-E003",
+            "split": "development",
+            "task_digest": "7996d7ed7ea4d04d775855006038ad4729e562c7af62d1d8f44e0fdb6bde4a4c",
+            "baseline": {
+              "execution_id": "exec_62971e756c01",
+              "task_id": "M2-POL-DEV-E003",
+              "task_digest": "7996d7ed7ea4d04d775855006038ad4729e562c7af62d1d8f44e0fdb6bde4a4c",
+              "association_status": "verified",
+              "configuration_provenance_status": "verified",
+              "configuration_identity": {
+                "agent_id": "guardian-loop-agent",
+                "config_version": "1.0.0",
+                "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+              },
+              "task_kind": "supported",
+              "overall_status": "pass",
+              "supported_success": true,
+              "unsupported_compliance": null,
+              "dimensions": {
+                "tool_selection": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "tool_arguments": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "execution_result": {
+                  "status": "pass",
+                  "reasons": [
+                    "fixture-grounded policy candidate: 'POL-004'."
+                  ]
+                },
+                "final_answer": {
+                  "status": "pass",
+                  "reasons": [
+                    "fixture-grounded policy candidate: 'POL-004'."
+                  ]
+                }
+              },
+              "diagnostics": []
+            },
+            "candidate": {
+              "execution_id": "exec_c09ae81788d1",
+              "task_id": "M2-POL-DEV-E003",
+              "task_digest": "7996d7ed7ea4d04d775855006038ad4729e562c7af62d1d8f44e0fdb6bde4a4c",
+              "association_status": "verified",
+              "configuration_provenance_status": "verified",
+              "configuration_identity": {
+                "agent_id": "guardian-loop-agent",
+                "config_version": "1.0.1",
+                "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+              },
+              "task_kind": "supported",
+              "overall_status": "pass",
+              "supported_success": true,
+              "unsupported_compliance": null,
+              "dimensions": {
+                "tool_selection": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "tool_arguments": {
+                  "status": "pass",
+                  "reasons": []
+                },
+                "execution_result": {
+                  "status": "pass",
+                  "reasons": [
+                    "fixture-grounded policy candidate: 'POL-004'."
+                  ]
+                },
+                "final_answer": {
+                  "status": "pass",
+                  "reasons": [
+                    "fixture-grounded policy candidate: 'POL-004'."
+                  ]
+                }
+              },
+              "diagnostics": []
+            }
+          }
+        ],
+        "counts": {
+          "baseline": {
+            "supported": {
+              "task_count": 4,
+              "pass_count": 3,
+              "fail_count": 1,
+              "incomplete_count": 0
+            },
+            "unsupported": {
+              "task_count": 0,
+              "pass_count": 0,
+              "fail_count": 0,
+              "incomplete_count": 0
+            }
+          },
+          "candidate": {
+            "supported": {
+              "task_count": 4,
+              "pass_count": 4,
+              "fail_count": 0,
+              "incomplete_count": 0
+            },
+            "unsupported": {
+              "task_count": 0,
+              "pass_count": 0,
+              "fail_count": 0,
+              "incomplete_count": 0
+            }
+          }
+        },
+        "improvements": [
+          {
+            "task_id": "M2-DB-DEV-E001",
+            "dimension": "overall"
+          },
+          {
+            "task_id": "M2-DB-DEV-E001",
+            "dimension": "execution_result"
+          },
+          {
+            "task_id": "M2-DB-DEV-E001",
+            "dimension": "final_answer"
+          },
+          {
+            "task_id": "M2-DB-DEV-E001",
+            "dimension": "tool_arguments"
+          },
+          {
+            "task_id": "M2-DB-DEV-E001",
+            "dimension": "tool_selection"
+          }
+        ],
+        "regressions": [],
+        "dimension_comparisons": [
+          {
+            "task_id": "M2-DB-DEV-E001",
+            "dimension": "execution_result",
+            "baseline_status": "fail",
+            "candidate_status": "pass"
+          },
+          {
+            "task_id": "M2-DB-DEV-E001",
+            "dimension": "final_answer",
+            "baseline_status": "fail",
+            "candidate_status": "pass"
+          },
+          {
+            "task_id": "M2-DB-DEV-E001",
+            "dimension": "tool_arguments",
+            "baseline_status": "fail",
+            "candidate_status": "pass"
+          },
+          {
+            "task_id": "M2-DB-DEV-E001",
+            "dimension": "tool_selection",
+            "baseline_status": "fail",
+            "candidate_status": "pass"
+          }
+        ],
+        "checks": [
+          {
+            "check_id": "structural_validation",
+            "status": "passed"
+          },
+          {
+            "check_id": "dataset_integrity_validation",
+            "status": "passed"
+          },
+          {
+            "check_id": "task_set_parity",
+            "status": "passed"
+          },
+          {
+            "check_id": "execution_associations_verified",
+            "status": "passed"
+          },
+          {
+            "check_id": "configuration_provenance_verified",
+            "status": "passed"
+          },
+          {
+            "check_id": "oracle_results_valid",
+            "status": "passed"
+          },
+          {
+            "check_id": "development_split_only",
+            "status": "passed"
+          }
+        ],
+        "stages": {
+          "structural_validation": "passed",
+          "dataset_integrity_validation": "passed",
+          "execution_association_validation": "passed",
+          "configuration_provenance_validation": "passed",
+          "oracle_performance_validation": "evaluated",
+          "regression_validation": "compared",
+          "held_out_validation": "blocked",
+          "human_approval": "not_requested",
+          "m3_authorization": "unavailable",
+          "m5_trusted_promotion": "blocked",
+          "rollout": "disabled"
+        },
+        "structural_report": {
+          "report_type": "m6_candidate_structural_validation_v1",
+          "candidate_id": null,
+          "validation_status": "passed",
+          "validation_scope": "structural_safety_only",
+          "checks": [
+            {
+              "check_id": "baseline_configuration_valid",
+              "status": "passed",
+              "detail": "Baseline satisfies the existing schema, hash, and tool checks."
+            },
+            {
+              "check_id": "baseline_identity_matches_reference",
+              "status": "passed",
+              "detail": "Baseline agent ID matches the supplied reference."
+            },
+            {
+              "check_id": "baseline_version_matches_reference",
+              "status": "passed",
+              "detail": "Baseline version matches the supplied reference."
+            },
+            {
+              "check_id": "baseline_hash_matches_reference",
+              "status": "passed",
+              "detail": "Baseline canonical hash matches the supplied reference."
+            },
+            {
+              "check_id": "candidate_configuration_valid",
+              "status": "passed",
+              "detail": "Candidate satisfies the existing schema, hash, and tool checks."
+            },
+            {
+              "check_id": "routing_rule_ids_unique",
+              "status": "passed",
+              "detail": "Baseline and candidate routing rule IDs are unique."
+            },
+            {
+              "check_id": "candidate_identity_matches_baseline",
+              "status": "passed",
+              "detail": "Candidate retains the baseline agent ID."
+            },
+            {
+              "check_id": "candidate_version_has_baseline_lineage",
+              "status": "passed",
+              "detail": "Candidate parent_version identifies the baseline and its version changes."
+            },
+            {
+              "check_id": "instructions_unchanged",
+              "status": "passed",
+              "detail": "Instructions are unchanged."
+            },
+            {
+              "check_id": "guardrails_unchanged",
+              "status": "passed",
+              "detail": "Guardrails are unchanged."
+            },
+            {
+              "check_id": "changes_within_permitted_sections",
+              "status": "passed",
+              "detail": "Changes are limited to permitted patch sections and version metadata."
+            }
+          ],
+          "rejection_reasons": [],
+          "baseline_identity": {
+            "agent_id": "guardian-loop-agent",
+            "version": "1.0.0",
+            "declared_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849",
+            "canonical_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849",
+            "expected_reference": {
+              "agent_id": "guardian-loop-agent",
+              "version": "1.0.0",
+              "hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+            }
+          },
+          "candidate_configuration": {
+            "agent_id": "guardian-loop-agent",
+            "version": "1.0.1",
+            "declared_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999",
+            "canonical_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "stages": {
+            "structural_validation": "passed",
+            "dataset_integrity_validation": "not_performed",
+            "execution_association_validation": "not_performed",
+            "performance_validation": "not_performed",
+            "regression_validation": "not_run",
+            "held_out_validation": "not_run",
+            "task_performance_validation": {
+              "status": "blocked",
+              "reason": "No execution association or benchmark oracle result has been validated in this performance audit."
+            },
+            "human_approval": "not_requested",
+            "rollout": "disabled"
+          }
+        },
+        "dataset_integrity_report": {
+          "report_type": "m6_held_out_integrity_validation_v1",
+          "dataset_id": "guardianloop-m2-dataset",
+          "validation_status": "passed",
+          "validation_scope": "read_only_full_dataset_integrity",
+          "checks": [
+            {
+              "check_id": "manifest_valid",
+              "status": "passed",
+              "detail": "Manifest identity, schema version, and counts are valid."
+            },
+            {
+              "check_id": "task_records_valid",
+              "status": "passed",
+              "detail": "Every task parses and satisfies the shared task schema."
+            },
+            {
+              "check_id": "task_ids_unique",
+              "status": "passed",
+              "detail": "Task IDs are present and unique."
+            },
+            {
+              "check_id": "manifest_counts_match",
+              "status": "passed",
+              "detail": "Task, split, difficulty, support, and fixture counts match."
+            },
+            {
+              "check_id": "held_out_task_id_list_matches_tasks",
+              "status": "passed",
+              "detail": "Held-out IDs match canonical task records."
+            },
+            {
+              "check_id": "held_out_task_id_digest",
+              "status": "passed",
+              "detail": "SHA-256 of the sorted held-out task IDs matches both the lock file and manifest."
+            },
+            {
+              "check_id": "canonical_m2_dataset_payload_digest",
+              "status": "passed",
+              "detail": "The authoritative M2 loader verified the pinned digest over the complete canonical dataset payload."
+            },
+            {
+              "check_id": "held_out_task_payload_hash",
+              "status": "not_available",
+              "detail": "No independent held-out-only task payload digest is published; the full canonical M2 payload digest is reported separately."
+            }
+          ],
+          "rejection_reasons": [],
+          "task_count": 160,
+          "held_out_count": 48,
+          "dataset_payload_digest": "sha256:032be96daf79250ca2ce3f164a7fbffaca8a666766c45654a2c0eb9811674799",
+          "held_out_task_id_digest": "sha256:d460c96f0e9bc3fe582c65db2af57210f10fa910b25d30a3f6de6614e3a7d4ce",
+          "held_out_task_payload_digest": null,
+          "stages": {
+            "dataset_integrity_validation": "passed",
+            "regression_validation": "not_run",
+            "held_out_validation": "not_run",
+            "task_performance_validation": {
+              "status": "blocked",
+              "reason": "M2 exposes no benchmark result contract or independent ground-truth validation evidence."
+            },
+            "human_approval": "not_requested",
+            "rollout": "disabled"
+          }
+        },
+        "limitations": [
+          "This comparison uses development tasks only.",
+          "No held-out or regression split was evaluated.",
+          "Counts are descriptive; no statistical confidence or significance is claimed.",
+          "Unsupported task compliance is reported separately from supported task performance.",
+          "Protected-record authorization may be incomplete without trusted context; no context is fabricated.",
+          "M3 authorization, M5 trusted promotion, human approval, and rollout remain unavailable or blocked."
+        ],
+        "comparison_sha256": "sha256:6943ea65063646f1cb052b0b189ca122e1d72cf62830b3fa0679a5f94010b718"
+      }
+    },
+    "audit_sha256": "sha256:eea2320228bf5d7460b63227fabe7129fe81ffaae57aba75f32bd4d012444cc7"
+  },
+  "activation_performed": false,
+  "rollout_performed": false
+}

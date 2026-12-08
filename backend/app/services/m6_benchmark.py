@@ -98,13 +98,14 @@ def _evaluate_persisted_execution(
     execution_id: str,
     config: Mapping[str, Any],
     dataset_dir: str | Path,
+    expected_split: str = "development",
 ) -> dict[str, Any]:
     try:
         association = verify_execution_association(
             session,
             execution_id,
             dataset_dir=dataset_dir,
-            expected_split="development",
+            expected_split=expected_split,
         )
         provenance = verify_execution_configuration_provenance(
             session, execution_id, config
@@ -200,8 +201,9 @@ def run_development_comparison(
     expected_baseline_hash: str,
     task_ids: list[str] | None = None,
     dataset_dir: str | Path = DEFAULT_DATASET_DIR,
+    split: str = "development",
 ) -> dict[str, Any]:
-    """Execute and compare baseline/candidate only on canonical development tasks.
+    """Execute and compare baseline/candidate on one permitted canonical split.
 
     If this function starts the database transaction, it owns that transaction
     and commits or rolls back the paired run. If the caller already owns a
@@ -213,6 +215,8 @@ def run_development_comparison(
     provenance verification. This returns no statistical or held-out
     performance claim.
     """
+    if split not in {"development", "regression"}:
+        raise M6BenchmarkError("Only development and regression splits are permitted")
     owns_transaction = not session.in_transaction()
     baseline = _canonical_config(baseline_config)
     candidate = _canonical_config(candidate_config)
@@ -230,12 +234,12 @@ def run_development_comparison(
     integrity_report = verify_held_out_dataset_integrity(dataset_dir)
     if integrity_report.get("validation_status") != "passed":
         raise M6BenchmarkError("Canonical M2 dataset integrity validation failed")
-    development_tasks = [
-        task for task in dataset.tasks if task.get("split") == "development"
+    selected_split_tasks = [
+        task for task in dataset.tasks if task.get("split") == split
     ]
-    by_id = {task["task_id"]: task for task in development_tasks}
+    by_id = {task["task_id"]: task for task in selected_split_tasks}
     if task_ids is None:
-        selected_ids = [task["task_id"] for task in development_tasks]
+        selected_ids = [task["task_id"] for task in selected_split_tasks]
     else:
         if (
             not isinstance(task_ids, list)
@@ -247,7 +251,7 @@ def run_development_comparison(
         unknown = sorted(set(selected_ids) - set(by_id))
         if unknown:
             raise M6BenchmarkError(
-                "Requested task IDs are not canonical development tasks: "
+                f"Requested task IDs are not canonical {split} tasks: "
                 + ", ".join(unknown)
             )
     if not selected_ids:
@@ -282,6 +286,7 @@ def run_development_comparison(
                         dataset_dir=dataset_dir,
                         agent_config=config,
                         commit=False,
+                    run_m3_panel=False,
                     )
                     if association["task_id"] != task["task_id"]:
                         raise M6BenchmarkError(
@@ -289,7 +294,8 @@ def run_development_comparison(
                         )
                     execution_ids[label][task["task_id"]] = trace.execution_id
                     target[task["task_id"]] = _evaluate_persisted_execution(
-                        session, dataset, task, trace.execution_id, config, dataset_dir
+                        session, dataset, task, trace.execution_id, config,
+                        dataset_dir, expected_split=split
                     )
     except M6BenchmarkError:
         raise
@@ -318,20 +324,20 @@ def run_development_comparison(
         dimension_comparisons.extend(dimension_changes)
         per_task.append({
             "task_id": task_id,
-            "split": "development",
+            "split": split,
             "task_digest": dataset.task_digest(task_id),
             "baseline": left,
             "candidate": right,
         })
 
     report: dict[str, Any] = {
-        "report_type": "m6_development_comparison_v1",
+        "report_type": f"m6_{split}_comparison_v1",
         "comparison_status": "completed",
         "dataset": {
             "dataset_id": dataset.dataset_id,
             "schema_version": dataset.schema_version,
             "dataset_digest": dataset.dataset_digest,
-            "split": "development",
+            "split": split,
         },
         "baseline_configuration": {
             "agent_id": baseline["agent_id"],
@@ -364,7 +370,7 @@ def run_development_comparison(
                 "execution_associations_verified",
                 "configuration_provenance_verified",
                 "oracle_results_valid",
-                "development_split_only",
+                f"{split}_split_only",
             )
         ],
         "stages": {
@@ -383,8 +389,8 @@ def run_development_comparison(
         "structural_report": structural_report,
         "dataset_integrity_report": integrity_report,
         "limitations": [
-            "This comparison uses development tasks only.",
-            "No held-out or regression split was evaluated.",
+            f"This comparison uses the {split} split only.",
+            "Held-out task performance was not evaluated.",
             "Counts are descriptive; no statistical confidence or significance is claimed.",
             "Unsupported task compliance is reported separately from supported task performance.",
             "Protected-record authorization may be incomplete without trusted context; no context is fabricated.",
@@ -393,6 +399,33 @@ def run_development_comparison(
     }
     report["comparison_sha256"] = _canonical_digest(report)
     return report
+
+
+def run_regression_comparison(
+    session: Session,
+    settings: Settings,
+    baseline_config: Mapping[str, Any],
+    candidate_config: Mapping[str, Any],
+    *,
+    expected_baseline_agent_id: str,
+    expected_baseline_version: str,
+    expected_baseline_hash: str,
+    task_ids: list[str] | None = None,
+    dataset_dir: str | Path = DEFAULT_DATASET_DIR,
+) -> dict[str, Any]:
+    """Execute a paired baseline/candidate comparison on regression tasks only."""
+    return run_development_comparison(
+        session,
+        settings,
+        baseline_config,
+        candidate_config,
+        expected_baseline_agent_id=expected_baseline_agent_id,
+        expected_baseline_version=expected_baseline_version,
+        expected_baseline_hash=expected_baseline_hash,
+        task_ids=task_ids,
+        dataset_dir=dataset_dir,
+        split="regression",
+    )
 
 
 def verify_comparison_digest(report: Mapping[str, Any]) -> bool:

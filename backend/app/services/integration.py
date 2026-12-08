@@ -23,6 +23,7 @@ from backend.app.api.schemas import (
     EvidenceSummary,
     ExecutionListItem,
     ExecutionTrace,
+    FaultInjection,
     ReviewerResult,
     TaskRequest,
 )
@@ -41,6 +42,7 @@ from backend.app.database.models import (
 )
 from backend.app.monitoring.evidence import aggregate_evidence
 from backend.app.benchmarks.m2_dataset import M2DatasetError, load_m2_dataset
+from backend.app.benchmarks.m2_oracle import evaluate_task
 from reviewer import review_execution
 from reviewer.aggregation import aggregate_reviewer_panel
 from reviewer.panel_validation import PanelValidationResult, validate_reviewer_panel
@@ -130,20 +132,145 @@ def _unvalidated_role_statuses(
     ]
 
 
+def _m3_verification_context(
+    deterministic_review: dict,
+) -> dict[str, Any] | None:
+    checks = deterministic_review.get("checks")
+    if not isinstance(checks, list):
+        return None
+
+    failed_checks = []
+
+    for check in checks:
+        if not isinstance(check, dict) or check.get("status") != "fail":
+            continue
+
+        check_id = check.get("check_id")
+        severity = check.get("severity")
+        detail = check.get("detail")
+        evidence_step_ids = check.get("evidence_step_ids")
+
+        if not (
+            isinstance(check_id, str)
+            and check_id
+            and isinstance(severity, str)
+            and isinstance(detail, str)
+            and isinstance(evidence_step_ids, list)
+        ):
+            continue
+
+        failed_checks.append(
+            {
+                "check_id": check_id,
+                "severity": severity,
+                "detail": detail,
+                "evidence_step_ids": [
+                    step_id
+                    for step_id in evidence_step_ids
+                    if isinstance(step_id, int)
+                    and not isinstance(step_id, bool)
+                    and step_id > 0
+                ],
+            }
+        )
+
+    if not failed_checks:
+        return None
+
+    return {"failed_checks": failed_checks}
+
+
+def _m3_benchmark_context(
+    task_record: dict,
+    versioned_trace: dict,
+) -> dict[str, Any] | None:
+    """Build advisory M2 oracle diagnostics for the M3 tool-use reviewer."""
+    try:
+        oracle_result = evaluate_task(task_record, versioned_trace)
+    except Exception as exc:
+        logger.warning(
+            "M2 oracle diagnostic unavailable task_id=%s exception_class=%s",
+            task_record.get("task_id"),
+            type(exc).__name__,
+        )
+        return None
+
+    dimensions = oracle_result.get("dimensions")
+    if not isinstance(dimensions, dict):
+        return None
+
+    allowed_dimensions = {
+        "tool_selection",
+        "tool_arguments",
+        "execution_result",
+        "final_answer",
+        "authorization",
+        "unsupported_handling",
+    }
+
+    failed_dimensions = []
+    for dimension, result in dimensions.items():
+        if (
+            dimension not in allowed_dimensions
+            or not isinstance(result, dict)
+            or result.get("status") != "fail"
+        ):
+            continue
+
+        reasons = result.get("reasons")
+        if not isinstance(reasons, list):
+            reasons = []
+
+        failed_dimensions.append(
+            {
+                "dimension": dimension,
+                "status": "fail",
+                "reasons": [
+                    reason
+                    for reason in reasons
+                    if isinstance(reason, str) and reason
+                ],
+            }
+        )
+
+    if not failed_dimensions:
+        return None
+
+    return {
+        "task_id": oracle_result.get("task_id"),
+        "failed_dimensions": failed_dimensions,
+    }
+
+
 def _run_m3_panel(
     trace_dict: dict,
     evidence_dict: dict,
     deterministic_review: dict,
     settings: Settings,
+    *,
+    benchmark_context: dict[str, Any] | None = None,
 ) -> tuple[dict | None, list[dict], str, str | None]:
     try:
+        verification_context = _m3_verification_context(
+            deterministic_review
+        )
+        if benchmark_context is not None:
+            if verification_context is None:
+                verification_context = {}
+            verification_context["benchmark_oracle"] = benchmark_context
+        panel_kwargs = {
+            "base_url": settings.ollama_base_url,
+            "model": settings.ollama_model,
+            "timeout_seconds": settings.ollama_specialist_timeout_seconds,
+            "overall_timeout_seconds": settings.ollama_m3_overall_timeout_seconds,
+        }
+        if verification_context is not None:
+            panel_kwargs["verification_context"] = verification_context
+
         outcomes = run_reviewer_panel(
             trace_dict,
             evidence_dict,
-            base_url=settings.ollama_base_url,
-            model=settings.ollama_model,
-            timeout_seconds=settings.ollama_specialist_timeout_seconds,
-            overall_timeout_seconds=settings.ollama_m3_overall_timeout_seconds,
+            **panel_kwargs,
         )
     except Exception as exc:
         logger.error(
@@ -251,7 +378,9 @@ def process_benchmark_task(
     task_text: str | None = None,
     dataset_dir: str | Path | None = None,
     agent_config: dict | None = None,
+    fault_injection: FaultInjection | None = None,
     commit: bool = True,
+    run_m3_panel: bool = True,
 ) -> tuple[ExecutionTrace, EvidenceSummary, ReviewerResult, dict]:
     """Execute only canonical task text and atomically persist its M2 link."""
     dataset = load_m2_dataset(dataset_dir)
@@ -261,10 +390,16 @@ def process_benchmark_task(
         raise M2DatasetError("Caller-supplied task text differs from canonical M2 task")
     try:
         result = _process_task(
-            TaskRequest(task=canonical_text), session, settings,
+            TaskRequest(
+                task=canonical_text,
+                fault_injection=fault_injection,
+            ),
+            session,
+            settings,
             benchmark=(dataset, task_record),
             agent_config=agent_config,
             commit=commit,
+            run_m3_panel=run_m3_panel,
         )
         trace, evidence, review = result
         association = session.get(M2ExecutionAssociationRecord, trace.execution_id)
@@ -292,6 +427,7 @@ def _process_task(
     benchmark: tuple[Any, dict] | None = None,
     agent_config: dict | None = None,
     commit: bool = True,
+    run_m3_panel: bool = True,
 ) -> tuple[ExecutionTrace, EvidenceSummary, ReviewerResult]:
 
     # Step 1: Run the configured agent through the frozen adapter.
@@ -340,15 +476,29 @@ def _process_task(
     )
 
     # Step 5: Run the production M3 panel; deterministic review remains final.
-    panel_result, panel_statuses, panel_status, panel_error_type = _run_m3_panel(
-        trace_dict,
-        evidence_dict,
-        review_dict,
-        settings,
-    )
+    benchmark_context = None
+    if benchmark is not None:
+        benchmark_context = _m3_benchmark_context(
+            benchmark[1],
+            versioned_trace,
+        )
+
+    if run_m3_panel:
+        panel_result, panel_statuses, panel_status, panel_error_type = _run_m3_panel(
+            trace_dict,
+            evidence_dict,
+            review_dict,
+            settings,
+            benchmark_context=benchmark_context,
+        )
+    else:
+        panel_result = {}
+        panel_statuses = []
+        panel_status = "skipped"
+        panel_error_type = "benchmark_advisory_panel_disabled"
 
     # Step 6: Preserve the existing optional legacy specialist response.
-    if settings.specialist_reviews_enabled:
+    if settings.specialist_reviews_enabled and run_m3_panel:
         specialist_reviews = run_specialist_reviewers(
             trace_dict,
             evidence_dict,

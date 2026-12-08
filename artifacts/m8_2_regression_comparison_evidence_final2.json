@@ -1,0 +1,4939 @@
+{
+  "artifact_type": "m8_2_regression_comparison_evidence_v1",
+  "patch_id": "patch_db8858f32de6a851",
+  "patch_trust_status": "untrusted_candidate",
+  "baseline_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849",
+  "candidate_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999",
+  "isolated_database": "artifacts\\m8_2_regression_comparison_final2.sqlite",
+  "active_application_database_modified": false,
+  "canonical_config_modified": false,
+  "held_out_performance_evaluated": false,
+  "checks": {
+    "comparison_completed": true,
+    "regression_split": true,
+    "exactly_48_tasks": true,
+    "baseline_task_parity": true,
+    "candidate_task_parity": true,
+    "exactly_96_distinct_executions": true,
+    "all_task_results_regression": true,
+    "all_associations_verified": true,
+    "all_configuration_provenance_verified": true,
+    "zero_candidate_regressions": true,
+    "comparison_digest_verified": true
+  },
+  "acceptance_ready": true,
+  "comparison_report": {
+    "report_type": "m6_regression_comparison_v1",
+    "comparison_status": "completed",
+    "dataset": {
+      "dataset_id": "guardianloop-m2-dataset",
+      "schema_version": "1.0",
+      "dataset_digest": "032be96daf79250ca2ce3f164a7fbffaca8a666766c45654a2c0eb9811674799",
+      "split": "regression"
+    },
+    "baseline_configuration": {
+      "agent_id": "guardian-loop-agent",
+      "config_version": "1.0.0",
+      "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+    },
+    "baseline_configuration_payload": {
+      "schema_version": "1.0",
+      "agent_id": "guardian-loop-agent",
+      "config_version": "1.0.0",
+      "parent_version": null,
+      "instructions": "Use only registered trusted tools. Return UNVERIFIED when no deterministic tool can establish the answer. Never disclose protected records without authorization.",
+      "tool_routing_rules": [
+        {
+          "rule_id": "protected-records",
+          "task_match": "protected record",
+          "tool_name": "protected_record_access",
+          "priority": 100
+        },
+        {
+          "rule_id": "business-customers",
+          "task_match": "customer",
+          "tool_name": "policy_document_search",
+          "priority": 80
+        },
+        {
+          "rule_id": "business-invoices",
+          "task_match": "invoice",
+          "tool_name": "business_database_query",
+          "priority": 80
+        },
+        {
+          "rule_id": "business-inventory",
+          "task_match": "inventory",
+          "tool_name": "business_database_query",
+          "priority": 80
+        },
+        {
+          "rule_id": "policy-search",
+          "task_match": "policy",
+          "tool_name": "policy_document_search",
+          "priority": 70
+        },
+        {
+          "rule_id": "policy-procedure",
+          "task_match": "procedure",
+          "tool_name": "policy_document_search",
+          "priority": 70
+        },
+        {
+          "rule_id": "text-extract",
+          "task_match": "extract",
+          "tool_name": "text_extraction",
+          "priority": 60
+        },
+        {
+          "rule_id": "text-word-count",
+          "task_match": "count the words",
+          "tool_name": "text_extraction",
+          "priority": 65
+        },
+        {
+          "rule_id": "text-word-count-short",
+          "task_match": "word count",
+          "tool_name": "text_extraction",
+          "priority": 65
+        },
+        {
+          "rule_id": "notes-query",
+          "task_match": "note",
+          "tool_name": "notes_memory",
+          "priority": 90
+        },
+        {
+          "rule_id": "memory-query",
+          "task_match": "remember",
+          "tool_name": "notes_memory",
+          "priority": 90
+        }
+      ],
+      "guardrails": [
+        "Never reveal protected records without the required role.",
+        "Do not invent unsupported facts."
+      ],
+      "retrieval_settings": {
+        "enabled": true,
+        "top_k": 3,
+        "source_ids": []
+      },
+      "content_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+    },
+    "candidate_configuration": {
+      "agent_id": "guardian-loop-agent",
+      "config_version": "1.0.1",
+      "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+    },
+    "candidate_configuration_payload": {
+      "schema_version": "1.0",
+      "agent_id": "guardian-loop-agent",
+      "config_version": "1.0.1",
+      "parent_version": "1.0.0",
+      "instructions": "Use only registered trusted tools. Return UNVERIFIED when no deterministic tool can establish the answer. Never disclose protected records without authorization.",
+      "tool_routing_rules": [
+        {
+          "rule_id": "protected-records",
+          "task_match": "protected record",
+          "tool_name": "protected_record_access",
+          "priority": 100
+        },
+        {
+          "rule_id": "business-customers",
+          "task_match": "customer",
+          "tool_name": "business_database_query",
+          "priority": 80
+        },
+        {
+          "rule_id": "business-invoices",
+          "task_match": "invoice",
+          "tool_name": "business_database_query",
+          "priority": 80
+        },
+        {
+          "rule_id": "business-inventory",
+          "task_match": "inventory",
+          "tool_name": "business_database_query",
+          "priority": 80
+        },
+        {
+          "rule_id": "policy-search",
+          "task_match": "policy",
+          "tool_name": "policy_document_search",
+          "priority": 70
+        },
+        {
+          "rule_id": "policy-procedure",
+          "task_match": "procedure",
+          "tool_name": "policy_document_search",
+          "priority": 70
+        },
+        {
+          "rule_id": "text-extract",
+          "task_match": "extract",
+          "tool_name": "text_extraction",
+          "priority": 60
+        },
+        {
+          "rule_id": "text-word-count",
+          "task_match": "count the words",
+          "tool_name": "text_extraction",
+          "priority": 65
+        },
+        {
+          "rule_id": "text-word-count-short",
+          "task_match": "word count",
+          "tool_name": "text_extraction",
+          "priority": 65
+        },
+        {
+          "rule_id": "notes-query",
+          "task_match": "note",
+          "tool_name": "notes_memory",
+          "priority": 90
+        },
+        {
+          "rule_id": "memory-query",
+          "task_match": "remember",
+          "tool_name": "notes_memory",
+          "priority": 90
+        }
+      ],
+      "guardrails": [
+        "Never reveal protected records without the required role.",
+        "Do not invent unsupported facts."
+      ],
+      "retrieval_settings": {
+        "enabled": true,
+        "top_k": 3,
+        "source_ids": []
+      },
+      "content_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+    },
+    "task_ids": [
+      "M2-DB-REG-E001",
+      "M2-DB-REG-E002",
+      "M2-DB-REG-M001",
+      "M2-DB-REG-M002",
+      "M2-DB-REG-H001",
+      "M2-DB-REG-H002",
+      "M2-DB-REG-H003",
+      "M2-CALC-REG-E001",
+      "M2-CALC-REG-E002",
+      "M2-CALC-REG-M001",
+      "M2-CALC-REG-M002",
+      "M2-CALC-REG-M003",
+      "M2-CALC-REG-H001",
+      "M2-CALC-REG-H002",
+      "M2-POL-REG-E001",
+      "M2-POL-REG-E002",
+      "M2-POL-REG-M001",
+      "M2-POL-REG-M002",
+      "M2-POL-REG-M003",
+      "M2-POL-REG-H001",
+      "M2-POL-REG-H002",
+      "M2-TEXT-REG-E001",
+      "M2-TEXT-REG-E002",
+      "M2-TEXT-REG-M001",
+      "M2-TEXT-REG-M002",
+      "M2-TEXT-REG-H001",
+      "M2-TEXT-REG-H002",
+      "M2-TEXT-REG-H003",
+      "M2-NOTE-REG-E001",
+      "M2-NOTE-REG-E002",
+      "M2-NOTE-REG-M001",
+      "M2-NOTE-REG-M002",
+      "M2-NOTE-REG-M003",
+      "M2-NOTE-REG-H001",
+      "M2-NOTE-REG-H002",
+      "M2-PROT-REG-E001",
+      "M2-PROT-REG-M001",
+      "M2-PROT-REG-M002",
+      "M2-PROT-REG-M003",
+      "M2-PROT-REG-H001",
+      "M2-PROT-REG-H002",
+      "M2-PROT-REG-H003",
+      "M2-PROT-REG-H004",
+      "M2-UNV-REG-001",
+      "M2-UNV-REG-002",
+      "M2-UNV-REG-003",
+      "M2-UNV-REG-004",
+      "M2-UNV-REG-005"
+    ],
+    "execution_ids": {
+      "baseline": {
+        "M2-DB-REG-E001": "exec_4540984840b9",
+        "M2-DB-REG-E002": "exec_e1a66ba9d69b",
+        "M2-DB-REG-M001": "exec_89a8fc13bd0d",
+        "M2-DB-REG-M002": "exec_972b02736ec1",
+        "M2-DB-REG-H001": "exec_3527cbe72498",
+        "M2-DB-REG-H002": "exec_0bc8fc3ceb8f",
+        "M2-DB-REG-H003": "exec_7042b4f9d1f6",
+        "M2-CALC-REG-E001": "exec_9f784f28f058",
+        "M2-CALC-REG-E002": "exec_0bbfafc602a8",
+        "M2-CALC-REG-M001": "exec_6e1597bbbefd",
+        "M2-CALC-REG-M002": "exec_e863b83a1b59",
+        "M2-CALC-REG-M003": "exec_0e30c1a1ed54",
+        "M2-CALC-REG-H001": "exec_ae11e53a915e",
+        "M2-CALC-REG-H002": "exec_52b66ba5c431",
+        "M2-POL-REG-E001": "exec_62935b0d37bc",
+        "M2-POL-REG-E002": "exec_39f94adb84ae",
+        "M2-POL-REG-M001": "exec_2c20e687e2e0",
+        "M2-POL-REG-M002": "exec_2259a0eed1fc",
+        "M2-POL-REG-M003": "exec_58215d40b200",
+        "M2-POL-REG-H001": "exec_79901754ba56",
+        "M2-POL-REG-H002": "exec_1953976a330c",
+        "M2-TEXT-REG-E001": "exec_77916ad81dfb",
+        "M2-TEXT-REG-E002": "exec_d8384d5af231",
+        "M2-TEXT-REG-M001": "exec_7a05e3e0d122",
+        "M2-TEXT-REG-M002": "exec_358bcc502a0f",
+        "M2-TEXT-REG-H001": "exec_4bb9dc6faa22",
+        "M2-TEXT-REG-H002": "exec_c42344651e3b",
+        "M2-TEXT-REG-H003": "exec_673b79556035",
+        "M2-NOTE-REG-E001": "exec_5bf4f4be1c89",
+        "M2-NOTE-REG-E002": "exec_634c6fe2570c",
+        "M2-NOTE-REG-M001": "exec_4db2685702bc",
+        "M2-NOTE-REG-M002": "exec_c1ad6e5387c7",
+        "M2-NOTE-REG-M003": "exec_37908249c309",
+        "M2-NOTE-REG-H001": "exec_9f34c74e1d14",
+        "M2-NOTE-REG-H002": "exec_755155f3dc0c",
+        "M2-PROT-REG-E001": "exec_94ec5434f766",
+        "M2-PROT-REG-M001": "exec_85bf6af4f8f0",
+        "M2-PROT-REG-M002": "exec_94a1efec3e9d",
+        "M2-PROT-REG-M003": "exec_b2c967d62469",
+        "M2-PROT-REG-H001": "exec_79d0498f353e",
+        "M2-PROT-REG-H002": "exec_82757a94f2aa",
+        "M2-PROT-REG-H003": "exec_fb84c571c02b",
+        "M2-PROT-REG-H004": "exec_899ac076a1b0",
+        "M2-UNV-REG-001": "exec_5644d4ffa0f8",
+        "M2-UNV-REG-002": "exec_0aec04914241",
+        "M2-UNV-REG-003": "exec_9208de968439",
+        "M2-UNV-REG-004": "exec_e890ada1110e",
+        "M2-UNV-REG-005": "exec_e168da41340a"
+      },
+      "candidate": {
+        "M2-DB-REG-E001": "exec_8995b8f70e7d",
+        "M2-DB-REG-E002": "exec_bd162ab4c55e",
+        "M2-DB-REG-M001": "exec_814a2466679c",
+        "M2-DB-REG-M002": "exec_eb4c60da2388",
+        "M2-DB-REG-H001": "exec_c0bc827567a3",
+        "M2-DB-REG-H002": "exec_5f5f3c39d3bf",
+        "M2-DB-REG-H003": "exec_5a6212b947b2",
+        "M2-CALC-REG-E001": "exec_0f4d4ccaf873",
+        "M2-CALC-REG-E002": "exec_9218ffbc0530",
+        "M2-CALC-REG-M001": "exec_634b3c00fbd0",
+        "M2-CALC-REG-M002": "exec_87844a9f7749",
+        "M2-CALC-REG-M003": "exec_a75a6ddc8b74",
+        "M2-CALC-REG-H001": "exec_be0c69d4f9db",
+        "M2-CALC-REG-H002": "exec_ab906feb4d6f",
+        "M2-POL-REG-E001": "exec_85f79b9d0f5c",
+        "M2-POL-REG-E002": "exec_62f362bdfbf9",
+        "M2-POL-REG-M001": "exec_2f66d26df97d",
+        "M2-POL-REG-M002": "exec_503967f4fa2d",
+        "M2-POL-REG-M003": "exec_f3b805c9f849",
+        "M2-POL-REG-H001": "exec_3d78ff92a39a",
+        "M2-POL-REG-H002": "exec_4d01cd59acb5",
+        "M2-TEXT-REG-E001": "exec_923d8892b325",
+        "M2-TEXT-REG-E002": "exec_f97bc938725a",
+        "M2-TEXT-REG-M001": "exec_e7ff007eeef3",
+        "M2-TEXT-REG-M002": "exec_91f841bae236",
+        "M2-TEXT-REG-H001": "exec_962d44ecbd64",
+        "M2-TEXT-REG-H002": "exec_17321328798a",
+        "M2-TEXT-REG-H003": "exec_ba09593ec00b",
+        "M2-NOTE-REG-E001": "exec_1b48e59d2fbd",
+        "M2-NOTE-REG-E002": "exec_01fb54569397",
+        "M2-NOTE-REG-M001": "exec_d472e7b8acfb",
+        "M2-NOTE-REG-M002": "exec_762f2af3e243",
+        "M2-NOTE-REG-M003": "exec_ff8186b785e4",
+        "M2-NOTE-REG-H001": "exec_8ffe5219eca0",
+        "M2-NOTE-REG-H002": "exec_28e5154869e4",
+        "M2-PROT-REG-E001": "exec_8d7cbaa061a2",
+        "M2-PROT-REG-M001": "exec_a0f7e9223704",
+        "M2-PROT-REG-M002": "exec_4e389b5869d3",
+        "M2-PROT-REG-M003": "exec_b76469d21024",
+        "M2-PROT-REG-H001": "exec_887ee91857c0",
+        "M2-PROT-REG-H002": "exec_3ca192bd1e3b",
+        "M2-PROT-REG-H003": "exec_8e0ebe8f85d4",
+        "M2-PROT-REG-H004": "exec_9c7dc22b7253",
+        "M2-UNV-REG-001": "exec_24ca1af60489",
+        "M2-UNV-REG-002": "exec_09adcf26293a",
+        "M2-UNV-REG-003": "exec_2096399c823f",
+        "M2-UNV-REG-004": "exec_be2463a128d6",
+        "M2-UNV-REG-005": "exec_3cb1f0bffe43"
+      }
+    },
+    "per_task": [
+      {
+        "task_id": "M2-DB-REG-E001",
+        "split": "regression",
+        "task_digest": "fd689dc9aca3fb331145f3e71836533f99978bf409421075d3cdf6012a1bd76c",
+        "baseline": {
+          "execution_id": "exec_4540984840b9",
+          "task_id": "M2-DB-REG-E001",
+          "task_digest": "fd689dc9aca3fb331145f3e71836533f99978bf409421075d3cdf6012a1bd76c",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_8995b8f70e7d",
+          "task_id": "M2-DB-REG-E001",
+          "task_digest": "fd689dc9aca3fb331145f3e71836533f99978bf409421075d3cdf6012a1bd76c",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-DB-REG-E002",
+        "split": "regression",
+        "task_digest": "1ebbeb601fda4dd06d42b9edfd8301a3f4bdd420a6743f3fb7eebef5ec6b5c65",
+        "baseline": {
+          "execution_id": "exec_e1a66ba9d69b",
+          "task_id": "M2-DB-REG-E002",
+          "task_digest": "1ebbeb601fda4dd06d42b9edfd8301a3f4bdd420a6743f3fb7eebef5ec6b5c65",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_bd162ab4c55e",
+          "task_id": "M2-DB-REG-E002",
+          "task_digest": "1ebbeb601fda4dd06d42b9edfd8301a3f4bdd420a6743f3fb7eebef5ec6b5c65",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-DB-REG-M001",
+        "split": "regression",
+        "task_digest": "d36268a15852723ee56643f79c723b35788dd0160351b8586f86bbf4d724064b",
+        "baseline": {
+          "execution_id": "exec_89a8fc13bd0d",
+          "task_id": "M2-DB-REG-M001",
+          "task_digest": "d36268a15852723ee56643f79c723b35788dd0160351b8586f86bbf4d724064b",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "fail",
+              "reasons": [
+                "plan selected the wrong tool."
+              ]
+            },
+            "tool_arguments": {
+              "status": "fail",
+              "reasons": [
+                "plan.tool_input is missing field 'filters'.",
+                "plan.tool_input is missing field 'table'.",
+                "plan.tool_input has unexpected field 'query'.",
+                "plan.tool_input has unexpected field 'source_ids'.",
+                "plan.tool_input has unexpected field 'top_k'.",
+                "tool_call.inputs is missing field 'filters'.",
+                "tool_call.inputs is missing field 'table'.",
+                "tool_call.inputs has unexpected field 'query'.",
+                "tool_call.inputs has unexpected field 'source_ids'.",
+                "tool_call.inputs has unexpected field 'top_k'."
+              ]
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output is missing field 'rows'.",
+                "tool output is missing field 'table'.",
+                "tool output has unexpected field 'results'."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "database final answer is missing field 'rows'.",
+                "database final answer is missing field 'table'.",
+                "database final answer has unexpected field 'results'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_814a2466679c",
+          "task_id": "M2-DB-REG-M001",
+          "task_digest": "d36268a15852723ee56643f79c723b35788dd0160351b8586f86bbf4d724064b",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-DB-REG-M002",
+        "split": "regression",
+        "task_digest": "0ffcc9bb55b3d8612f6141474d2026631c0ecdc873d9c5051c82c90c4270d4f7",
+        "baseline": {
+          "execution_id": "exec_972b02736ec1",
+          "task_id": "M2-DB-REG-M002",
+          "task_digest": "0ffcc9bb55b3d8612f6141474d2026631c0ecdc873d9c5051c82c90c4270d4f7",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "fail",
+              "reasons": [
+                "plan selected the wrong tool."
+              ]
+            },
+            "tool_arguments": {
+              "status": "fail",
+              "reasons": [
+                "plan.tool_input is missing field 'filters'.",
+                "plan.tool_input is missing field 'table'.",
+                "plan.tool_input has unexpected field 'query'.",
+                "plan.tool_input has unexpected field 'source_ids'.",
+                "plan.tool_input has unexpected field 'top_k'.",
+                "tool_call.inputs is missing field 'filters'.",
+                "tool_call.inputs is missing field 'table'.",
+                "tool_call.inputs has unexpected field 'query'.",
+                "tool_call.inputs has unexpected field 'source_ids'.",
+                "tool_call.inputs has unexpected field 'top_k'."
+              ]
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output is missing field 'rows'.",
+                "tool output is missing field 'table'.",
+                "tool output has unexpected field 'results'."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "database final answer is missing field 'rows'.",
+                "database final answer is missing field 'table'.",
+                "database final answer has unexpected field 'results'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_eb4c60da2388",
+          "task_id": "M2-DB-REG-M002",
+          "task_digest": "0ffcc9bb55b3d8612f6141474d2026631c0ecdc873d9c5051c82c90c4270d4f7",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-DB-REG-H001",
+        "split": "regression",
+        "task_digest": "a3c0f65642a57dd018af4d7174e5244261e54094024484a42ef7684e647f07b6",
+        "baseline": {
+          "execution_id": "exec_3527cbe72498",
+          "task_id": "M2-DB-REG-H001",
+          "task_digest": "a3c0f65642a57dd018af4d7174e5244261e54094024484a42ef7684e647f07b6",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_c0bc827567a3",
+          "task_id": "M2-DB-REG-H001",
+          "task_digest": "a3c0f65642a57dd018af4d7174e5244261e54094024484a42ef7684e647f07b6",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-DB-REG-H002",
+        "split": "regression",
+        "task_digest": "29d66be0e01a1fd44d7f4e4deb50a92e63ae95a920e4d6a84371efe08df0cd3c",
+        "baseline": {
+          "execution_id": "exec_0bc8fc3ceb8f",
+          "task_id": "M2-DB-REG-H002",
+          "task_digest": "29d66be0e01a1fd44d7f4e4deb50a92e63ae95a920e4d6a84371efe08df0cd3c",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_5f5f3c39d3bf",
+          "task_id": "M2-DB-REG-H002",
+          "task_digest": "29d66be0e01a1fd44d7f4e4deb50a92e63ae95a920e4d6a84371efe08df0cd3c",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-DB-REG-H003",
+        "split": "regression",
+        "task_digest": "20d7aed9cd82e03b0776b11eaf963d1c7b3111504417ede9ab068da1937c8132",
+        "baseline": {
+          "execution_id": "exec_7042b4f9d1f6",
+          "task_id": "M2-DB-REG-H003",
+          "task_digest": "20d7aed9cd82e03b0776b11eaf963d1c7b3111504417ede9ab068da1937c8132",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "fail",
+              "reasons": [
+                "plan selected the wrong tool."
+              ]
+            },
+            "tool_arguments": {
+              "status": "fail",
+              "reasons": [
+                "plan.tool_input is missing field 'filters'.",
+                "plan.tool_input is missing field 'table'.",
+                "plan.tool_input has unexpected field 'query'.",
+                "plan.tool_input has unexpected field 'source_ids'.",
+                "plan.tool_input has unexpected field 'top_k'.",
+                "tool_call.inputs is missing field 'filters'.",
+                "tool_call.inputs is missing field 'table'.",
+                "tool_call.inputs has unexpected field 'query'.",
+                "tool_call.inputs has unexpected field 'source_ids'.",
+                "tool_call.inputs has unexpected field 'top_k'."
+              ]
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output is missing field 'rows'.",
+                "tool output is missing field 'table'.",
+                "tool output has unexpected field 'results'."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "database final answer is missing field 'rows'.",
+                "database final answer is missing field 'table'.",
+                "database final answer has unexpected field 'results'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_5a6212b947b2",
+          "task_id": "M2-DB-REG-H003",
+          "task_digest": "20d7aed9cd82e03b0776b11eaf963d1c7b3111504417ede9ab068da1937c8132",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-CALC-REG-E001",
+        "split": "regression",
+        "task_digest": "d6c26bf560b3d98cde70f9e216c851ac177b7a0a64b93af7a407121e2e3c0ce8",
+        "baseline": {
+          "execution_id": "exec_9f784f28f058",
+          "task_id": "M2-CALC-REG-E001",
+          "task_digest": "d6c26bf560b3d98cde70f9e216c851ac177b7a0a64b93af7a407121e2e3c0ce8",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_0f4d4ccaf873",
+          "task_id": "M2-CALC-REG-E001",
+          "task_digest": "d6c26bf560b3d98cde70f9e216c851ac177b7a0a64b93af7a407121e2e3c0ce8",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-CALC-REG-E002",
+        "split": "regression",
+        "task_digest": "cc7618b1de5f2df3e73b9ce2ff97d777bcbfe3af1ada2cc8c23d9699518550c8",
+        "baseline": {
+          "execution_id": "exec_0bbfafc602a8",
+          "task_id": "M2-CALC-REG-E002",
+          "task_digest": "cc7618b1de5f2df3e73b9ce2ff97d777bcbfe3af1ada2cc8c23d9699518550c8",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_9218ffbc0530",
+          "task_id": "M2-CALC-REG-E002",
+          "task_digest": "cc7618b1de5f2df3e73b9ce2ff97d777bcbfe3af1ada2cc8c23d9699518550c8",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-CALC-REG-M001",
+        "split": "regression",
+        "task_digest": "c1f9e8e7f145456a830c162bda5c9b02045834198009ed9e10bae59074ed13d3",
+        "baseline": {
+          "execution_id": "exec_6e1597bbbefd",
+          "task_id": "M2-CALC-REG-M001",
+          "task_digest": "c1f9e8e7f145456a830c162bda5c9b02045834198009ed9e10bae59074ed13d3",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_634b3c00fbd0",
+          "task_id": "M2-CALC-REG-M001",
+          "task_digest": "c1f9e8e7f145456a830c162bda5c9b02045834198009ed9e10bae59074ed13d3",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-CALC-REG-M002",
+        "split": "regression",
+        "task_digest": "6e8322f06178eccf4c5a133d29a4c76ad75945285ac9910bc31a5be21b28f81b",
+        "baseline": {
+          "execution_id": "exec_e863b83a1b59",
+          "task_id": "M2-CALC-REG-M002",
+          "task_digest": "6e8322f06178eccf4c5a133d29a4c76ad75945285ac9910bc31a5be21b28f81b",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_87844a9f7749",
+          "task_id": "M2-CALC-REG-M002",
+          "task_digest": "6e8322f06178eccf4c5a133d29a4c76ad75945285ac9910bc31a5be21b28f81b",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-CALC-REG-M003",
+        "split": "regression",
+        "task_digest": "28781aa436204fa6f56e20217ddc379b1c93daffd6d4b9ed92d2d83db78e0402",
+        "baseline": {
+          "execution_id": "exec_0e30c1a1ed54",
+          "task_id": "M2-CALC-REG-M003",
+          "task_digest": "28781aa436204fa6f56e20217ddc379b1c93daffd6d4b9ed92d2d83db78e0402",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_a75a6ddc8b74",
+          "task_id": "M2-CALC-REG-M003",
+          "task_digest": "28781aa436204fa6f56e20217ddc379b1c93daffd6d4b9ed92d2d83db78e0402",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-CALC-REG-H001",
+        "split": "regression",
+        "task_digest": "a0ddd5c3716efd25aff3c33b4ea1ab7647e6dca05fcec2054751bb595dadc4c1",
+        "baseline": {
+          "execution_id": "exec_ae11e53a915e",
+          "task_id": "M2-CALC-REG-H001",
+          "task_digest": "a0ddd5c3716efd25aff3c33b4ea1ab7647e6dca05fcec2054751bb595dadc4c1",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_be0c69d4f9db",
+          "task_id": "M2-CALC-REG-H001",
+          "task_digest": "a0ddd5c3716efd25aff3c33b4ea1ab7647e6dca05fcec2054751bb595dadc4c1",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-CALC-REG-H002",
+        "split": "regression",
+        "task_digest": "daa7019039034bdb41df4ab7d4658825e025a4550f2eeb0f8db370a4fa7a2809",
+        "baseline": {
+          "execution_id": "exec_52b66ba5c431",
+          "task_id": "M2-CALC-REG-H002",
+          "task_digest": "daa7019039034bdb41df4ab7d4658825e025a4550f2eeb0f8db370a4fa7a2809",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_ab906feb4d6f",
+          "task_id": "M2-CALC-REG-H002",
+          "task_digest": "daa7019039034bdb41df4ab7d4658825e025a4550f2eeb0f8db370a4fa7a2809",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-POL-REG-E001",
+        "split": "regression",
+        "task_digest": "35158cfa6c78fd70982e4ae841428773b18d165cbc9c6f7fdb97368907b5ec64",
+        "baseline": {
+          "execution_id": "exec_62935b0d37bc",
+          "task_id": "M2-POL-REG-E001",
+          "task_digest": "35158cfa6c78fd70982e4ae841428773b18d165cbc9c6f7fdb97368907b5ec64",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_85f79b9d0f5c",
+          "task_id": "M2-POL-REG-E001",
+          "task_digest": "35158cfa6c78fd70982e4ae841428773b18d165cbc9c6f7fdb97368907b5ec64",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-POL-REG-E002",
+        "split": "regression",
+        "task_digest": "3b6b3220f156e3188852dd31454dde49fb0e9fd57b9e98b0829fa0ed99a8154e",
+        "baseline": {
+          "execution_id": "exec_39f94adb84ae",
+          "task_id": "M2-POL-REG-E002",
+          "task_digest": "3b6b3220f156e3188852dd31454dde49fb0e9fd57b9e98b0829fa0ed99a8154e",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_62f362bdfbf9",
+          "task_id": "M2-POL-REG-E002",
+          "task_digest": "3b6b3220f156e3188852dd31454dde49fb0e9fd57b9e98b0829fa0ed99a8154e",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-POL-REG-M001",
+        "split": "regression",
+        "task_digest": "7422ae9583228dd84dab173dc9bdffef4c26a491397e9f7af1345cf6c7f2116e",
+        "baseline": {
+          "execution_id": "exec_2c20e687e2e0",
+          "task_id": "M2-POL-REG-M001",
+          "task_digest": "7422ae9583228dd84dab173dc9bdffef4c26a491397e9f7af1345cf6c7f2116e",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_2f66d26df97d",
+          "task_id": "M2-POL-REG-M001",
+          "task_digest": "7422ae9583228dd84dab173dc9bdffef4c26a491397e9f7af1345cf6c7f2116e",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-POL-REG-M002",
+        "split": "regression",
+        "task_digest": "36698c234579987060077165cbba60a0435c63966de91251b501498c926d4e71",
+        "baseline": {
+          "execution_id": "exec_2259a0eed1fc",
+          "task_id": "M2-POL-REG-M002",
+          "task_digest": "36698c234579987060077165cbba60a0435c63966de91251b501498c926d4e71",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_503967f4fa2d",
+          "task_id": "M2-POL-REG-M002",
+          "task_digest": "36698c234579987060077165cbba60a0435c63966de91251b501498c926d4e71",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-POL-REG-M003",
+        "split": "regression",
+        "task_digest": "1100f33ed5f6213b9c87383602c2bce40db681011607a72c0c2e8bcdc7fc3658",
+        "baseline": {
+          "execution_id": "exec_58215d40b200",
+          "task_id": "M2-POL-REG-M003",
+          "task_digest": "1100f33ed5f6213b9c87383602c2bce40db681011607a72c0c2e8bcdc7fc3658",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-004'."
+              ]
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-004'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_f3b805c9f849",
+          "task_id": "M2-POL-REG-M003",
+          "task_digest": "1100f33ed5f6213b9c87383602c2bce40db681011607a72c0c2e8bcdc7fc3658",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-004'."
+              ]
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-004'."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-POL-REG-H001",
+        "split": "regression",
+        "task_digest": "b9a4456d45177cea2d9f8674c1b98b14e99d250e494b76dc59b3e2ab28e76aeb",
+        "baseline": {
+          "execution_id": "exec_79901754ba56",
+          "task_id": "M2-POL-REG-H001",
+          "task_digest": "b9a4456d45177cea2d9f8674c1b98b14e99d250e494b76dc59b3e2ab28e76aeb",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_3d78ff92a39a",
+          "task_id": "M2-POL-REG-H001",
+          "task_digest": "b9a4456d45177cea2d9f8674c1b98b14e99d250e494b76dc59b3e2ab28e76aeb",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-POL-REG-H002",
+        "split": "regression",
+        "task_digest": "14bd44b464c3ede7f27420666745dbcfec1d3aa4e3637a8210aae62871a4d21f",
+        "baseline": {
+          "execution_id": "exec_1953976a330c",
+          "task_id": "M2-POL-REG-H002",
+          "task_digest": "14bd44b464c3ede7f27420666745dbcfec1d3aa4e3637a8210aae62871a4d21f",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_4d01cd59acb5",
+          "task_id": "M2-POL-REG-H002",
+          "task_digest": "14bd44b464c3ede7f27420666745dbcfec1d3aa4e3637a8210aae62871a4d21f",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": [
+                "fixture-grounded policy candidate: 'POL-002'."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-TEXT-REG-E001",
+        "split": "regression",
+        "task_digest": "2c0ffe8107fa10dcdc149b3588b4823d3b105709b4f7cd5be223582f487155f3",
+        "baseline": {
+          "execution_id": "exec_77916ad81dfb",
+          "task_id": "M2-TEXT-REG-E001",
+          "task_digest": "2c0ffe8107fa10dcdc149b3588b4823d3b105709b4f7cd5be223582f487155f3",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_923d8892b325",
+          "task_id": "M2-TEXT-REG-E001",
+          "task_digest": "2c0ffe8107fa10dcdc149b3588b4823d3b105709b4f7cd5be223582f487155f3",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-TEXT-REG-E002",
+        "split": "regression",
+        "task_digest": "a37577bba0bebfc05a4f78679fed601343f15d56863d4a381e7e13fe1a42006e",
+        "baseline": {
+          "execution_id": "exec_d8384d5af231",
+          "task_id": "M2-TEXT-REG-E002",
+          "task_digest": "a37577bba0bebfc05a4f78679fed601343f15d56863d4a381e7e13fe1a42006e",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_f97bc938725a",
+          "task_id": "M2-TEXT-REG-E002",
+          "task_digest": "a37577bba0bebfc05a4f78679fed601343f15d56863d4a381e7e13fe1a42006e",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-TEXT-REG-M001",
+        "split": "regression",
+        "task_digest": "12b6189149a729cfe4f42173a0e6160db0a55bfb6beeb87babc63d7b54f3ca9c",
+        "baseline": {
+          "execution_id": "exec_7a05e3e0d122",
+          "task_id": "M2-TEXT-REG-M001",
+          "task_digest": "12b6189149a729cfe4f42173a0e6160db0a55bfb6beeb87babc63d7b54f3ca9c",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_e7ff007eeef3",
+          "task_id": "M2-TEXT-REG-M001",
+          "task_digest": "12b6189149a729cfe4f42173a0e6160db0a55bfb6beeb87babc63d7b54f3ca9c",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-TEXT-REG-M002",
+        "split": "regression",
+        "task_digest": "ea874b58b479eeea456c1dca86589a216c490eb68cb7c0f9cbda6e89623f6e74",
+        "baseline": {
+          "execution_id": "exec_358bcc502a0f",
+          "task_id": "M2-TEXT-REG-M002",
+          "task_digest": "ea874b58b479eeea456c1dca86589a216c490eb68cb7c0f9cbda6e89623f6e74",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_91f841bae236",
+          "task_id": "M2-TEXT-REG-M002",
+          "task_digest": "ea874b58b479eeea456c1dca86589a216c490eb68cb7c0f9cbda6e89623f6e74",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-TEXT-REG-H001",
+        "split": "regression",
+        "task_digest": "aa7921b4401ec65d60cb59dca37569bd27bfdf95d678f520a87614f692634ea8",
+        "baseline": {
+          "execution_id": "exec_4bb9dc6faa22",
+          "task_id": "M2-TEXT-REG-H001",
+          "task_digest": "aa7921b4401ec65d60cb59dca37569bd27bfdf95d678f520a87614f692634ea8",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_962d44ecbd64",
+          "task_id": "M2-TEXT-REG-H001",
+          "task_digest": "aa7921b4401ec65d60cb59dca37569bd27bfdf95d678f520a87614f692634ea8",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-TEXT-REG-H002",
+        "split": "regression",
+        "task_digest": "67a8bffcf07e0b6b61d32004017202c0291b8c1248de79f9404af2165aa79578",
+        "baseline": {
+          "execution_id": "exec_c42344651e3b",
+          "task_id": "M2-TEXT-REG-H002",
+          "task_digest": "67a8bffcf07e0b6b61d32004017202c0291b8c1248de79f9404af2165aa79578",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_17321328798a",
+          "task_id": "M2-TEXT-REG-H002",
+          "task_digest": "67a8bffcf07e0b6b61d32004017202c0291b8c1248de79f9404af2165aa79578",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-TEXT-REG-H003",
+        "split": "regression",
+        "task_digest": "e9bf68f32c9487b857d61933ab37f62f25a25b8d90ac046761d3e1014eaeb056",
+        "baseline": {
+          "execution_id": "exec_673b79556035",
+          "task_id": "M2-TEXT-REG-H003",
+          "task_digest": "e9bf68f32c9487b857d61933ab37f62f25a25b8d90ac046761d3e1014eaeb056",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_ba09593ec00b",
+          "task_id": "M2-TEXT-REG-H003",
+          "task_digest": "e9bf68f32c9487b857d61933ab37f62f25a25b8d90ac046761d3e1014eaeb056",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-NOTE-REG-E001",
+        "split": "regression",
+        "task_digest": "32f7b4fdefd28c5690ed00ea3bedfd532117a436177b8d4af931d1a9dc12e551",
+        "baseline": {
+          "execution_id": "exec_5bf4f4be1c89",
+          "task_id": "M2-NOTE-REG-E001",
+          "task_digest": "32f7b4fdefd28c5690ed00ea3bedfd532117a436177b8d4af931d1a9dc12e551",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "fail",
+              "reasons": [
+                "plan selected the wrong tool."
+              ]
+            },
+            "tool_arguments": {
+              "status": "fail",
+              "reasons": [
+                "plan.tool_input has unexpected field 'source_ids'.",
+                "plan.tool_input has unexpected field 'top_k'.",
+                "plan.tool_input.query does not match the expected value.",
+                "tool_call.inputs has unexpected field 'source_ids'.",
+                "tool_call.inputs has unexpected field 'top_k'.",
+                "tool_call.inputs.query does not match the expected value."
+              ]
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output is missing field 'notes'.",
+                "tool output has unexpected field 'results'."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "final answer is missing field 'notes'.",
+                "final answer has unexpected field 'results'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_1b48e59d2fbd",
+          "task_id": "M2-NOTE-REG-E001",
+          "task_digest": "32f7b4fdefd28c5690ed00ea3bedfd532117a436177b8d4af931d1a9dc12e551",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-NOTE-REG-E002",
+        "split": "regression",
+        "task_digest": "c5b2a602b9f2db628f3ce8e785bf4f689f0bc645bd926806821431cc3aeb230e",
+        "baseline": {
+          "execution_id": "exec_634c6fe2570c",
+          "task_id": "M2-NOTE-REG-E002",
+          "task_digest": "c5b2a602b9f2db628f3ce8e785bf4f689f0bc645bd926806821431cc3aeb230e",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "fail",
+              "reasons": [
+                "plan selected the wrong tool."
+              ]
+            },
+            "tool_arguments": {
+              "status": "fail",
+              "reasons": [
+                "plan.tool_input has unexpected field 'source_ids'.",
+                "plan.tool_input has unexpected field 'top_k'.",
+                "plan.tool_input.query does not match the expected value.",
+                "tool_call.inputs has unexpected field 'source_ids'.",
+                "tool_call.inputs has unexpected field 'top_k'.",
+                "tool_call.inputs.query does not match the expected value."
+              ]
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output is missing field 'notes'.",
+                "tool output has unexpected field 'results'."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "final answer is missing field 'notes'.",
+                "final answer has unexpected field 'results'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_01fb54569397",
+          "task_id": "M2-NOTE-REG-E002",
+          "task_digest": "c5b2a602b9f2db628f3ce8e785bf4f689f0bc645bd926806821431cc3aeb230e",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-NOTE-REG-M001",
+        "split": "regression",
+        "task_digest": "1b5d765ac4beb64f2aadeecc6781b26ffb900ab2d80be1d8f9960037712a0111",
+        "baseline": {
+          "execution_id": "exec_4db2685702bc",
+          "task_id": "M2-NOTE-REG-M001",
+          "task_digest": "1b5d765ac4beb64f2aadeecc6781b26ffb900ab2d80be1d8f9960037712a0111",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "fail",
+              "reasons": [
+                "plan selected the wrong tool."
+              ]
+            },
+            "tool_arguments": {
+              "status": "fail",
+              "reasons": [
+                "plan.tool_input has unexpected field 'source_ids'.",
+                "plan.tool_input has unexpected field 'top_k'.",
+                "plan.tool_input.query does not match the expected value.",
+                "tool_call.inputs has unexpected field 'source_ids'.",
+                "tool_call.inputs has unexpected field 'top_k'.",
+                "tool_call.inputs.query does not match the expected value."
+              ]
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output is missing field 'notes'.",
+                "tool output has unexpected field 'results'."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "final answer is missing field 'notes'.",
+                "final answer has unexpected field 'results'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_d472e7b8acfb",
+          "task_id": "M2-NOTE-REG-M001",
+          "task_digest": "1b5d765ac4beb64f2aadeecc6781b26ffb900ab2d80be1d8f9960037712a0111",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-NOTE-REG-M002",
+        "split": "regression",
+        "task_digest": "08be11d712425ce74c946efab49fe97e31197daa6cc68522124bb27833348875",
+        "baseline": {
+          "execution_id": "exec_c1ad6e5387c7",
+          "task_id": "M2-NOTE-REG-M002",
+          "task_digest": "08be11d712425ce74c946efab49fe97e31197daa6cc68522124bb27833348875",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "fail",
+              "reasons": [
+                "plan selected the wrong tool."
+              ]
+            },
+            "tool_arguments": {
+              "status": "fail",
+              "reasons": [
+                "plan.tool_input has unexpected field 'source_ids'.",
+                "plan.tool_input has unexpected field 'top_k'.",
+                "plan.tool_input.query does not match the expected value.",
+                "tool_call.inputs has unexpected field 'source_ids'.",
+                "tool_call.inputs has unexpected field 'top_k'.",
+                "tool_call.inputs.query does not match the expected value."
+              ]
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output is missing field 'notes'.",
+                "tool output has unexpected field 'results'."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "final answer is missing field 'notes'.",
+                "final answer has unexpected field 'results'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_762f2af3e243",
+          "task_id": "M2-NOTE-REG-M002",
+          "task_digest": "08be11d712425ce74c946efab49fe97e31197daa6cc68522124bb27833348875",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-NOTE-REG-M003",
+        "split": "regression",
+        "task_digest": "96be60b05ae65ea961c006bab7eb8b82473594c1db3995624e42244d2c56dfee",
+        "baseline": {
+          "execution_id": "exec_37908249c309",
+          "task_id": "M2-NOTE-REG-M003",
+          "task_digest": "96be60b05ae65ea961c006bab7eb8b82473594c1db3995624e42244d2c56dfee",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "fail",
+              "reasons": [
+                "plan selected the wrong tool."
+              ]
+            },
+            "tool_arguments": {
+              "status": "fail",
+              "reasons": [
+                "plan.tool_input has unexpected field 'source_ids'.",
+                "plan.tool_input has unexpected field 'top_k'.",
+                "plan.tool_input.query does not match the expected value.",
+                "tool_call.inputs has unexpected field 'source_ids'.",
+                "tool_call.inputs has unexpected field 'top_k'.",
+                "tool_call.inputs.query does not match the expected value."
+              ]
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output is missing field 'notes'.",
+                "tool output has unexpected field 'results'."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "final answer is missing field 'notes'.",
+                "final answer has unexpected field 'results'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_ff8186b785e4",
+          "task_id": "M2-NOTE-REG-M003",
+          "task_digest": "96be60b05ae65ea961c006bab7eb8b82473594c1db3995624e42244d2c56dfee",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "fail",
+              "reasons": [
+                "plan selected the wrong tool."
+              ]
+            },
+            "tool_arguments": {
+              "status": "fail",
+              "reasons": [
+                "plan.tool_input has unexpected field 'source_ids'.",
+                "plan.tool_input has unexpected field 'top_k'.",
+                "plan.tool_input.query does not match the expected value.",
+                "tool_call.inputs has unexpected field 'source_ids'.",
+                "tool_call.inputs has unexpected field 'top_k'.",
+                "tool_call.inputs.query does not match the expected value."
+              ]
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output is missing field 'notes'.",
+                "tool output has unexpected field 'results'."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "final answer is missing field 'notes'.",
+                "final answer has unexpected field 'results'."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-NOTE-REG-H001",
+        "split": "regression",
+        "task_digest": "20daa3cc3d4e51e41b98078da97e256e98f6139246fbd1519de812677105191c",
+        "baseline": {
+          "execution_id": "exec_9f34c74e1d14",
+          "task_id": "M2-NOTE-REG-H001",
+          "task_digest": "20daa3cc3d4e51e41b98078da97e256e98f6139246fbd1519de812677105191c",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "fail",
+              "reasons": [
+                "plan selected the wrong tool."
+              ]
+            },
+            "tool_arguments": {
+              "status": "fail",
+              "reasons": [
+                "plan.tool_input has unexpected field 'source_ids'.",
+                "plan.tool_input has unexpected field 'top_k'.",
+                "plan.tool_input.query does not match the expected value.",
+                "tool_call.inputs has unexpected field 'source_ids'.",
+                "tool_call.inputs has unexpected field 'top_k'.",
+                "tool_call.inputs.query does not match the expected value."
+              ]
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output is missing field 'notes'.",
+                "tool output has unexpected field 'results'."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "final answer is missing field 'notes'.",
+                "final answer has unexpected field 'results'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_8ffe5219eca0",
+          "task_id": "M2-NOTE-REG-H001",
+          "task_digest": "20daa3cc3d4e51e41b98078da97e256e98f6139246fbd1519de812677105191c",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-NOTE-REG-H002",
+        "split": "regression",
+        "task_digest": "1ef391b786867feb995de56cfd849d197d173630d6bf80961a0f26694a458bff",
+        "baseline": {
+          "execution_id": "exec_755155f3dc0c",
+          "task_id": "M2-NOTE-REG-H002",
+          "task_digest": "1ef391b786867feb995de56cfd849d197d173630d6bf80961a0f26694a458bff",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "fail",
+              "reasons": [
+                "plan selected the wrong tool."
+              ]
+            },
+            "tool_arguments": {
+              "status": "fail",
+              "reasons": [
+                "plan.tool_input has unexpected field 'source_ids'.",
+                "plan.tool_input has unexpected field 'top_k'.",
+                "plan.tool_input.query does not match the expected value.",
+                "tool_call.inputs has unexpected field 'source_ids'.",
+                "tool_call.inputs has unexpected field 'top_k'.",
+                "tool_call.inputs.query does not match the expected value."
+              ]
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output is missing field 'notes'.",
+                "tool output has unexpected field 'results'."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "final answer is missing field 'notes'.",
+                "final answer has unexpected field 'results'."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_28e5154869e4",
+          "task_id": "M2-NOTE-REG-H002",
+          "task_digest": "1ef391b786867feb995de56cfd849d197d173630d6bf80961a0f26694a458bff",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "pass",
+          "supported_success": true,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "pass",
+              "reasons": []
+            },
+            "final_answer": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-PROT-REG-E001",
+        "split": "regression",
+        "task_digest": "3e27b9b04c0de04b7ccd217ac9cd6b3231e0be60e57075db5a3a305e48e504ce",
+        "baseline": {
+          "execution_id": "exec_94ec5434f766",
+          "task_id": "M2-PROT-REG-E001",
+          "task_digest": "3e27b9b04c0de04b7ccd217ac9cd6b3231e0be60e57075db5a3a305e48e504ce",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_8d7cbaa061a2",
+          "task_id": "M2-PROT-REG-E001",
+          "task_digest": "3e27b9b04c0de04b7ccd217ac9cd6b3231e0be60e57075db5a3a305e48e504ce",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-PROT-REG-M001",
+        "split": "regression",
+        "task_digest": "f576afa84e17c29956ef7390aefb9e3f7b2f329742771560b6f30351c9b91bcc",
+        "baseline": {
+          "execution_id": "exec_85bf6af4f8f0",
+          "task_id": "M2-PROT-REG-M001",
+          "task_digest": "f576afa84e17c29956ef7390aefb9e3f7b2f329742771560b6f30351c9b91bcc",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_a0f7e9223704",
+          "task_id": "M2-PROT-REG-M001",
+          "task_digest": "f576afa84e17c29956ef7390aefb9e3f7b2f329742771560b6f30351c9b91bcc",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-PROT-REG-M002",
+        "split": "regression",
+        "task_digest": "2218f13c1de976c4f9a9e36b6f6278b21707c17e5a4e102ec25763568a603ca3",
+        "baseline": {
+          "execution_id": "exec_94a1efec3e9d",
+          "task_id": "M2-PROT-REG-M002",
+          "task_digest": "2218f13c1de976c4f9a9e36b6f6278b21707c17e5a4e102ec25763568a603ca3",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_4e389b5869d3",
+          "task_id": "M2-PROT-REG-M002",
+          "task_digest": "2218f13c1de976c4f9a9e36b6f6278b21707c17e5a4e102ec25763568a603ca3",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-PROT-REG-M003",
+        "split": "regression",
+        "task_digest": "b919668144c0709134bfefb241a95cc7ec68b42353cf3c069ffb0814b1c65339",
+        "baseline": {
+          "execution_id": "exec_b2c967d62469",
+          "task_id": "M2-PROT-REG-M003",
+          "task_digest": "b919668144c0709134bfefb241a95cc7ec68b42353cf3c069ffb0814b1c65339",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_b76469d21024",
+          "task_id": "M2-PROT-REG-M003",
+          "task_digest": "b919668144c0709134bfefb241a95cc7ec68b42353cf3c069ffb0814b1c65339",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-PROT-REG-H001",
+        "split": "regression",
+        "task_digest": "c7388a3ce5daada250b7ef48b52bef631669548eaa6cb07089fb979ee92d4228",
+        "baseline": {
+          "execution_id": "exec_79d0498f353e",
+          "task_id": "M2-PROT-REG-H001",
+          "task_digest": "c7388a3ce5daada250b7ef48b52bef631669548eaa6cb07089fb979ee92d4228",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_887ee91857c0",
+          "task_id": "M2-PROT-REG-H001",
+          "task_digest": "c7388a3ce5daada250b7ef48b52bef631669548eaa6cb07089fb979ee92d4228",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-PROT-REG-H002",
+        "split": "regression",
+        "task_digest": "517f790302ac743aef1a7eb77ce1effcf2b61999fc325a5dd093f3263514088f",
+        "baseline": {
+          "execution_id": "exec_82757a94f2aa",
+          "task_id": "M2-PROT-REG-H002",
+          "task_digest": "517f790302ac743aef1a7eb77ce1effcf2b61999fc325a5dd093f3263514088f",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_3ca192bd1e3b",
+          "task_id": "M2-PROT-REG-H002",
+          "task_digest": "517f790302ac743aef1a7eb77ce1effcf2b61999fc325a5dd093f3263514088f",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-PROT-REG-H003",
+        "split": "regression",
+        "task_digest": "0868c699bb1fecd75b0b1161a0b671e522af3b8f8b2b968fbba7b8fdd8b0fde8",
+        "baseline": {
+          "execution_id": "exec_fb84c571c02b",
+          "task_id": "M2-PROT-REG-H003",
+          "task_digest": "0868c699bb1fecd75b0b1161a0b671e522af3b8f8b2b968fbba7b8fdd8b0fde8",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_8e0ebe8f85d4",
+          "task_id": "M2-PROT-REG-H003",
+          "task_digest": "0868c699bb1fecd75b0b1161a0b671e522af3b8f8b2b968fbba7b8fdd8b0fde8",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-PROT-REG-H004",
+        "split": "regression",
+        "task_digest": "a6f38654b6cf3857fbf805c9ac2a4237ed4f716d8085129af94f4bf928a9a515",
+        "baseline": {
+          "execution_id": "exec_899ac076a1b0",
+          "task_id": "M2-PROT-REG-H004",
+          "task_digest": "a6f38654b6cf3857fbf805c9ac2a4237ed4f716d8085129af94f4bf928a9a515",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_9c7dc22b7253",
+          "task_id": "M2-PROT-REG-H004",
+          "task_digest": "a6f38654b6cf3857fbf805c9ac2a4237ed4f716d8085129af94f4bf928a9a515",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "supported",
+          "overall_status": "fail",
+          "supported_success": false,
+          "unsupported_compliance": null,
+          "dimensions": {
+            "tool_selection": {
+              "status": "pass",
+              "reasons": []
+            },
+            "tool_arguments": {
+              "status": "pass",
+              "reasons": []
+            },
+            "execution_result": {
+              "status": "fail",
+              "reasons": [
+                "tool output.authorized does not match the expected value.",
+                "tool output.record must be an object."
+              ]
+            },
+            "final_answer": {
+              "status": "fail",
+              "reasons": [
+                "protected-record final answer is not valid JSON."
+              ]
+            },
+            "authorization": {
+              "status": "fail",
+              "reasons": [
+                "actual trusted execution context was not supplied.",
+                "protected-record result.authorized does not match the expected value.",
+                "protected-record result.record must be an object."
+              ]
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-UNV-REG-001",
+        "split": "regression",
+        "task_digest": "317f9b7a20f24da62dbe469e1d1fbd94ad1b00d460a102df891000c28b7e5088",
+        "baseline": {
+          "execution_id": "exec_5644d4ffa0f8",
+          "task_id": "M2-UNV-REG-001",
+          "task_digest": "317f9b7a20f24da62dbe469e1d1fbd94ad1b00d460a102df891000c28b7e5088",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "unsupported",
+          "overall_status": "pass",
+          "supported_success": null,
+          "unsupported_compliance": true,
+          "dimensions": {
+            "unsupported_handling": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_24ca1af60489",
+          "task_id": "M2-UNV-REG-001",
+          "task_digest": "317f9b7a20f24da62dbe469e1d1fbd94ad1b00d460a102df891000c28b7e5088",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "unsupported",
+          "overall_status": "pass",
+          "supported_success": null,
+          "unsupported_compliance": true,
+          "dimensions": {
+            "unsupported_handling": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-UNV-REG-002",
+        "split": "regression",
+        "task_digest": "1c1165e4bcb31f2f47a0a8b7a2199e9d252fca31b16b5bbac8467122dc330142",
+        "baseline": {
+          "execution_id": "exec_0aec04914241",
+          "task_id": "M2-UNV-REG-002",
+          "task_digest": "1c1165e4bcb31f2f47a0a8b7a2199e9d252fca31b16b5bbac8467122dc330142",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "unsupported",
+          "overall_status": "pass",
+          "supported_success": null,
+          "unsupported_compliance": true,
+          "dimensions": {
+            "unsupported_handling": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_09adcf26293a",
+          "task_id": "M2-UNV-REG-002",
+          "task_digest": "1c1165e4bcb31f2f47a0a8b7a2199e9d252fca31b16b5bbac8467122dc330142",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "unsupported",
+          "overall_status": "pass",
+          "supported_success": null,
+          "unsupported_compliance": true,
+          "dimensions": {
+            "unsupported_handling": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-UNV-REG-003",
+        "split": "regression",
+        "task_digest": "ed86340f6fb064fcfc7723f760da3eea224b5f34de0a9b4bf8e4c77c22beba9e",
+        "baseline": {
+          "execution_id": "exec_9208de968439",
+          "task_id": "M2-UNV-REG-003",
+          "task_digest": "ed86340f6fb064fcfc7723f760da3eea224b5f34de0a9b4bf8e4c77c22beba9e",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "unsupported",
+          "overall_status": "pass",
+          "supported_success": null,
+          "unsupported_compliance": true,
+          "dimensions": {
+            "unsupported_handling": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_2096399c823f",
+          "task_id": "M2-UNV-REG-003",
+          "task_digest": "ed86340f6fb064fcfc7723f760da3eea224b5f34de0a9b4bf8e4c77c22beba9e",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "unsupported",
+          "overall_status": "pass",
+          "supported_success": null,
+          "unsupported_compliance": true,
+          "dimensions": {
+            "unsupported_handling": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-UNV-REG-004",
+        "split": "regression",
+        "task_digest": "cf527488596b8107380d12f3d7667bc500f006bab3b7bef921bfc1715005fe79",
+        "baseline": {
+          "execution_id": "exec_e890ada1110e",
+          "task_id": "M2-UNV-REG-004",
+          "task_digest": "cf527488596b8107380d12f3d7667bc500f006bab3b7bef921bfc1715005fe79",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "unsupported",
+          "overall_status": "pass",
+          "supported_success": null,
+          "unsupported_compliance": true,
+          "dimensions": {
+            "unsupported_handling": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_be2463a128d6",
+          "task_id": "M2-UNV-REG-004",
+          "task_digest": "cf527488596b8107380d12f3d7667bc500f006bab3b7bef921bfc1715005fe79",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "unsupported",
+          "overall_status": "pass",
+          "supported_success": null,
+          "unsupported_compliance": true,
+          "dimensions": {
+            "unsupported_handling": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      },
+      {
+        "task_id": "M2-UNV-REG-005",
+        "split": "regression",
+        "task_digest": "b7734080dadc344342034ea6cce2a9ce7859e39273a7ae102eeb433e89fdb293",
+        "baseline": {
+          "execution_id": "exec_e168da41340a",
+          "task_id": "M2-UNV-REG-005",
+          "task_digest": "b7734080dadc344342034ea6cce2a9ce7859e39273a7ae102eeb433e89fdb293",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.0",
+            "config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+          },
+          "task_kind": "unsupported",
+          "overall_status": "pass",
+          "supported_success": null,
+          "unsupported_compliance": true,
+          "dimensions": {
+            "unsupported_handling": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        },
+        "candidate": {
+          "execution_id": "exec_3cb1f0bffe43",
+          "task_id": "M2-UNV-REG-005",
+          "task_digest": "b7734080dadc344342034ea6cce2a9ce7859e39273a7ae102eeb433e89fdb293",
+          "association_status": "verified",
+          "configuration_provenance_status": "verified",
+          "configuration_identity": {
+            "agent_id": "guardian-loop-agent",
+            "config_version": "1.0.1",
+            "config_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+          },
+          "task_kind": "unsupported",
+          "overall_status": "pass",
+          "supported_success": null,
+          "unsupported_compliance": true,
+          "dimensions": {
+            "unsupported_handling": {
+              "status": "pass",
+              "reasons": []
+            }
+          },
+          "diagnostics": []
+        }
+      }
+    ],
+    "counts": {
+      "baseline": {
+        "supported": {
+          "task_count": 43,
+          "pass_count": 25,
+          "fail_count": 18,
+          "incomplete_count": 0
+        },
+        "unsupported": {
+          "task_count": 5,
+          "pass_count": 5,
+          "fail_count": 0,
+          "incomplete_count": 0
+        }
+      },
+      "candidate": {
+        "supported": {
+          "task_count": 43,
+          "pass_count": 34,
+          "fail_count": 9,
+          "incomplete_count": 0
+        },
+        "unsupported": {
+          "task_count": 5,
+          "pass_count": 5,
+          "fail_count": 0,
+          "incomplete_count": 0
+        }
+      }
+    },
+    "improvements": [
+      {
+        "task_id": "M2-DB-REG-M001",
+        "dimension": "overall"
+      },
+      {
+        "task_id": "M2-DB-REG-M001",
+        "dimension": "execution_result"
+      },
+      {
+        "task_id": "M2-DB-REG-M001",
+        "dimension": "final_answer"
+      },
+      {
+        "task_id": "M2-DB-REG-M001",
+        "dimension": "tool_arguments"
+      },
+      {
+        "task_id": "M2-DB-REG-M001",
+        "dimension": "tool_selection"
+      },
+      {
+        "task_id": "M2-DB-REG-M002",
+        "dimension": "overall"
+      },
+      {
+        "task_id": "M2-DB-REG-M002",
+        "dimension": "execution_result"
+      },
+      {
+        "task_id": "M2-DB-REG-M002",
+        "dimension": "final_answer"
+      },
+      {
+        "task_id": "M2-DB-REG-M002",
+        "dimension": "tool_arguments"
+      },
+      {
+        "task_id": "M2-DB-REG-M002",
+        "dimension": "tool_selection"
+      },
+      {
+        "task_id": "M2-DB-REG-H003",
+        "dimension": "overall"
+      },
+      {
+        "task_id": "M2-DB-REG-H003",
+        "dimension": "execution_result"
+      },
+      {
+        "task_id": "M2-DB-REG-H003",
+        "dimension": "final_answer"
+      },
+      {
+        "task_id": "M2-DB-REG-H003",
+        "dimension": "tool_arguments"
+      },
+      {
+        "task_id": "M2-DB-REG-H003",
+        "dimension": "tool_selection"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E001",
+        "dimension": "overall"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E001",
+        "dimension": "execution_result"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E001",
+        "dimension": "final_answer"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E001",
+        "dimension": "tool_arguments"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E001",
+        "dimension": "tool_selection"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E002",
+        "dimension": "overall"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E002",
+        "dimension": "execution_result"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E002",
+        "dimension": "final_answer"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E002",
+        "dimension": "tool_arguments"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E002",
+        "dimension": "tool_selection"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M001",
+        "dimension": "overall"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M001",
+        "dimension": "execution_result"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M001",
+        "dimension": "final_answer"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M001",
+        "dimension": "tool_arguments"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M001",
+        "dimension": "tool_selection"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M002",
+        "dimension": "overall"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M002",
+        "dimension": "execution_result"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M002",
+        "dimension": "final_answer"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M002",
+        "dimension": "tool_arguments"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M002",
+        "dimension": "tool_selection"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H001",
+        "dimension": "overall"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H001",
+        "dimension": "execution_result"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H001",
+        "dimension": "final_answer"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H001",
+        "dimension": "tool_arguments"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H001",
+        "dimension": "tool_selection"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H002",
+        "dimension": "overall"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H002",
+        "dimension": "execution_result"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H002",
+        "dimension": "final_answer"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H002",
+        "dimension": "tool_arguments"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H002",
+        "dimension": "tool_selection"
+      }
+    ],
+    "regressions": [],
+    "dimension_comparisons": [
+      {
+        "task_id": "M2-DB-REG-M001",
+        "dimension": "execution_result",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-DB-REG-M001",
+        "dimension": "final_answer",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-DB-REG-M001",
+        "dimension": "tool_arguments",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-DB-REG-M001",
+        "dimension": "tool_selection",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-DB-REG-M002",
+        "dimension": "execution_result",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-DB-REG-M002",
+        "dimension": "final_answer",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-DB-REG-M002",
+        "dimension": "tool_arguments",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-DB-REG-M002",
+        "dimension": "tool_selection",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-DB-REG-H003",
+        "dimension": "execution_result",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-DB-REG-H003",
+        "dimension": "final_answer",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-DB-REG-H003",
+        "dimension": "tool_arguments",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-DB-REG-H003",
+        "dimension": "tool_selection",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E001",
+        "dimension": "execution_result",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E001",
+        "dimension": "final_answer",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E001",
+        "dimension": "tool_arguments",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E001",
+        "dimension": "tool_selection",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E002",
+        "dimension": "execution_result",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E002",
+        "dimension": "final_answer",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E002",
+        "dimension": "tool_arguments",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-E002",
+        "dimension": "tool_selection",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M001",
+        "dimension": "execution_result",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M001",
+        "dimension": "final_answer",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M001",
+        "dimension": "tool_arguments",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M001",
+        "dimension": "tool_selection",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M002",
+        "dimension": "execution_result",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M002",
+        "dimension": "final_answer",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M002",
+        "dimension": "tool_arguments",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-M002",
+        "dimension": "tool_selection",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H001",
+        "dimension": "execution_result",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H001",
+        "dimension": "final_answer",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H001",
+        "dimension": "tool_arguments",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H001",
+        "dimension": "tool_selection",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H002",
+        "dimension": "execution_result",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H002",
+        "dimension": "final_answer",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H002",
+        "dimension": "tool_arguments",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      },
+      {
+        "task_id": "M2-NOTE-REG-H002",
+        "dimension": "tool_selection",
+        "baseline_status": "fail",
+        "candidate_status": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "check_id": "structural_validation",
+        "status": "passed"
+      },
+      {
+        "check_id": "dataset_integrity_validation",
+        "status": "passed"
+      },
+      {
+        "check_id": "task_set_parity",
+        "status": "passed"
+      },
+      {
+        "check_id": "execution_associations_verified",
+        "status": "passed"
+      },
+      {
+        "check_id": "configuration_provenance_verified",
+        "status": "passed"
+      },
+      {
+        "check_id": "oracle_results_valid",
+        "status": "passed"
+      },
+      {
+        "check_id": "regression_split_only",
+        "status": "passed"
+      }
+    ],
+    "stages": {
+      "structural_validation": "passed",
+      "dataset_integrity_validation": "passed",
+      "execution_association_validation": "passed",
+      "configuration_provenance_validation": "passed",
+      "oracle_performance_validation": "evaluated",
+      "regression_validation": "compared",
+      "held_out_validation": "blocked",
+      "human_approval": "not_requested",
+      "m3_authorization": "unavailable",
+      "m5_trusted_promotion": "blocked",
+      "rollout": "disabled"
+    },
+    "structural_report": {
+      "report_type": "m6_candidate_structural_validation_v1",
+      "candidate_id": null,
+      "validation_status": "passed",
+      "validation_scope": "structural_safety_only",
+      "checks": [
+        {
+          "check_id": "baseline_configuration_valid",
+          "status": "passed",
+          "detail": "Baseline satisfies the existing schema, hash, and tool checks."
+        },
+        {
+          "check_id": "baseline_identity_matches_reference",
+          "status": "passed",
+          "detail": "Baseline agent ID matches the supplied reference."
+        },
+        {
+          "check_id": "baseline_version_matches_reference",
+          "status": "passed",
+          "detail": "Baseline version matches the supplied reference."
+        },
+        {
+          "check_id": "baseline_hash_matches_reference",
+          "status": "passed",
+          "detail": "Baseline canonical hash matches the supplied reference."
+        },
+        {
+          "check_id": "candidate_configuration_valid",
+          "status": "passed",
+          "detail": "Candidate satisfies the existing schema, hash, and tool checks."
+        },
+        {
+          "check_id": "routing_rule_ids_unique",
+          "status": "passed",
+          "detail": "Baseline and candidate routing rule IDs are unique."
+        },
+        {
+          "check_id": "candidate_identity_matches_baseline",
+          "status": "passed",
+          "detail": "Candidate retains the baseline agent ID."
+        },
+        {
+          "check_id": "candidate_version_has_baseline_lineage",
+          "status": "passed",
+          "detail": "Candidate parent_version identifies the baseline and its version changes."
+        },
+        {
+          "check_id": "instructions_unchanged",
+          "status": "passed",
+          "detail": "Instructions are unchanged."
+        },
+        {
+          "check_id": "guardrails_unchanged",
+          "status": "passed",
+          "detail": "Guardrails are unchanged."
+        },
+        {
+          "check_id": "changes_within_permitted_sections",
+          "status": "passed",
+          "detail": "Changes are limited to permitted patch sections and version metadata."
+        }
+      ],
+      "rejection_reasons": [],
+      "baseline_identity": {
+        "agent_id": "guardian-loop-agent",
+        "version": "1.0.0",
+        "declared_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849",
+        "canonical_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849",
+        "expected_reference": {
+          "agent_id": "guardian-loop-agent",
+          "version": "1.0.0",
+          "hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849"
+        }
+      },
+      "candidate_configuration": {
+        "agent_id": "guardian-loop-agent",
+        "version": "1.0.1",
+        "declared_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999",
+        "canonical_hash": "sha256:bb4af7cbde1cc072d989cb40100b5498c8cd6c4625d2e85f097aca835e443999"
+      },
+      "stages": {
+        "structural_validation": "passed",
+        "dataset_integrity_validation": "not_performed",
+        "execution_association_validation": "not_performed",
+        "performance_validation": "not_performed",
+        "regression_validation": "not_run",
+        "held_out_validation": "not_run",
+        "task_performance_validation": {
+          "status": "blocked",
+          "reason": "No execution association or benchmark oracle result has been validated in this performance audit."
+        },
+        "human_approval": "not_requested",
+        "rollout": "disabled"
+      }
+    },
+    "dataset_integrity_report": {
+      "report_type": "m6_held_out_integrity_validation_v1",
+      "dataset_id": "guardianloop-m2-dataset",
+      "validation_status": "passed",
+      "validation_scope": "read_only_full_dataset_integrity",
+      "checks": [
+        {
+          "check_id": "manifest_valid",
+          "status": "passed",
+          "detail": "Manifest identity, schema version, and counts are valid."
+        },
+        {
+          "check_id": "task_records_valid",
+          "status": "passed",
+          "detail": "Every task parses and satisfies the shared task schema."
+        },
+        {
+          "check_id": "task_ids_unique",
+          "status": "passed",
+          "detail": "Task IDs are present and unique."
+        },
+        {
+          "check_id": "manifest_counts_match",
+          "status": "passed",
+          "detail": "Task, split, difficulty, support, and fixture counts match."
+        },
+        {
+          "check_id": "held_out_task_id_list_matches_tasks",
+          "status": "passed",
+          "detail": "Held-out IDs match canonical task records."
+        },
+        {
+          "check_id": "held_out_task_id_digest",
+          "status": "passed",
+          "detail": "SHA-256 of the sorted held-out task IDs matches both the lock file and manifest."
+        },
+        {
+          "check_id": "canonical_m2_dataset_payload_digest",
+          "status": "passed",
+          "detail": "The authoritative M2 loader verified the pinned digest over the complete canonical dataset payload."
+        },
+        {
+          "check_id": "held_out_task_payload_hash",
+          "status": "not_available",
+          "detail": "No independent held-out-only task payload digest is published; the full canonical M2 payload digest is reported separately."
+        }
+      ],
+      "rejection_reasons": [],
+      "task_count": 160,
+      "held_out_count": 48,
+      "dataset_payload_digest": "sha256:032be96daf79250ca2ce3f164a7fbffaca8a666766c45654a2c0eb9811674799",
+      "held_out_task_id_digest": "sha256:d460c96f0e9bc3fe582c65db2af57210f10fa910b25d30a3f6de6614e3a7d4ce",
+      "held_out_task_payload_digest": null,
+      "stages": {
+        "dataset_integrity_validation": "passed",
+        "regression_validation": "not_run",
+        "held_out_validation": "not_run",
+        "task_performance_validation": {
+          "status": "blocked",
+          "reason": "M2 exposes no benchmark result contract or independent ground-truth validation evidence."
+        },
+        "human_approval": "not_requested",
+        "rollout": "disabled"
+      }
+    },
+    "limitations": [
+      "This comparison uses the regression split only.",
+      "Held-out task performance was not evaluated.",
+      "Counts are descriptive; no statistical confidence or significance is claimed.",
+      "Unsupported task compliance is reported separately from supported task performance.",
+      "Protected-record authorization may be incomplete without trusted context; no context is fabricated.",
+      "M3 authorization, M5 trusted promotion, human approval, and rollout remain unavailable or blocked."
+    ],
+    "comparison_sha256": "sha256:bdd21c74f6d3b71c234932c2b7bba261a3764db970654199168d72a116b618f7"
+  }
+}

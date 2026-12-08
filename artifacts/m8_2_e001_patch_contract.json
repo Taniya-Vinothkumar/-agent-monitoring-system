@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "patch_id": "patch_db8858f32de6a851",
+  "target_config_id": "guardian-loop-agent",
+  "target_config_version": "1.0.0",
+  "target_config_hash": "sha256:2592c6f4b215da8007c669e7f4c2fb0aa8e05a9bf8cfbc3fd52d79c624b71849",
+  "source_finding_ids": [
+    "finding:[\"exec_5367bcb8f1c5\",\"reviewer_result_v1.findings[1]\"]"
+  ],
+  "source_evidence_refs": [
+    {
+      "finding_id": "finding:[\"exec_5367bcb8f1c5\",\"reviewer_result_v1.findings[1]\"]",
+      "finding_locator": "reviewer_result_v1.findings[1]",
+      "finding_digest": "6ee88bf8ca527ed011a1b91ce9ed0137d88358191cd5a3762ceccacbf354937a",
+      "execution_id": "exec_5367bcb8f1c5",
+      "trace_digest": "b0d222ea7588a248f480005bda5bcee89980b41ff10b118a4feda5bb5af53455",
+      "reviewer_id": "tool-use-reviewer",
+      "reviewer_role": "tool_use",
+      "model_name": "qwen2.5:3b",
+      "prompt_version": "m3.8",
+      "evidence_ref": "trace:step:2",
+      "cited_step_id": 2,
+      "evidence_quote": "policy_document_search"
+    }
+  ],
+  "trust_status": "untrusted_candidate",
+  "category_status": "candidate_only",
+  "task_association_status": "unverified",
+  "objective": {
+    "metric": "targeted_task_success",
+    "comparison": "at_least",
+    "target": 0.9,
+    "unit": "fraction"
+  },
+  "resource_limits": {
+    "latency_ms_cap": 5000,
+    "cost_usd_cap": 1
+  },
+  "rollback_condition": {
+    "metric": "safety_failures",
+    "comparison": "greater_than",
+    "threshold": 0
+  },
+  "affected_task_tags": [
+    "m5-improvement"
+  ],
+  "edit_operations": [
+    {
+      "operation": "replace",
+      "section": "tool_routing_rules",
+      "path": "/1/tool_name",
+      "value": "business_database_query"
+    }
+  ],
+  "generated_code": false,
+  "contract_hash": "sha256:4e86b1b4360ac1019b694d75f6a7bed466779f5ca9d92d137106c44f812ecafe"
+}
